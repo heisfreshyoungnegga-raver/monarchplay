@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #070d1a;
+  --color-navy-2: #0e1a2e;
+  --color-steel: #14213d;
+  --color-steel-2: #0f1930;
+  --color-gold: #f2c230;
+  --color-gold-2: #ffd964;
+  --color-gold-3: #d9a41c;
+  --color-ice: #eef4ff;
+  --color-muted: rgba(238, 244, 255, 0.7);
+  --color-muted-2: rgba(238, 244, 255, 0.55);
+  --color-sapphire: #3b82f6;
+  --color-felt: #0c2b22;
+  --color-live: #e5322d;
+  --color-win: #3ed97e;
+  --color-lose: #ff8a80;
+  --color-line-gold: rgba(242, 194, 48, 0.25);
+  --color-line-soft: rgba(238, 244, 255, 0.1);
+  --font-display: "Space Grotesk", "DM Sans", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+}
+
+:root { color-scheme: dark; }
+
+html, body { overflow-x: clip; }
+
+body {
+  background: var(--color-navy);
+  color: var(--color-ice);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--color-gold); color: #231600; }
+
+/* Buttons — one style per intent (DESIGN.md §Components) */
+.btn-gold {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 12px 20px; border-radius: 12px; border: 0; cursor: pointer;
+  background: linear-gradient(180deg, var(--color-gold-2), var(--color-gold-3));
+  color: #231600; font-weight: 800; font-size: 15px; letter-spacing: 0.02em;
+  box-shadow: 0 8px 20px rgba(242, 194, 48, 0.28);
+  transition: filter 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-gold:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.btn-gold:active { transform: translateY(1px); }
+.btn-gold:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.btn-gold:focus-visible, .btn-glass:focus-visible, .btn-ghost:focus-visible,
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid var(--color-gold); outline-offset: 2px;
+}
+.btn-glass {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 12px 20px; border-radius: 12px; cursor: pointer;
+  background: rgba(238, 244, 255, 0.04); border: 1px solid var(--color-line-gold);
+  color: var(--color-ice); font-weight: 700; font-size: 15px;
+  transition: background 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-glass:hover { background: rgba(242, 194, 48, 0.08); border-color: rgba(242, 194, 48, 0.55); }
+.btn-ghost {
+  background: none; border: 0; color: var(--color-gold); font: inherit; font-weight: 700;
+  cursor: pointer; padding: 4px 2px;
+}
+.btn-ghost:hover { text-decoration: underline; }
+
+/* Cards — one elevation language: flat steel + gold hairline */
+.card {
+  background: var(--color-steel); border: 1px solid var(--color-line-gold);
+  border-radius: 18px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.card-flat {
+  background: var(--color-steel-2); border: 1px solid var(--color-line-soft); border-radius: 16px;
+}
+.micro-label {
+  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--color-muted-2);
+}
+.field {
+  width: 100%; background: var(--color-navy); border: 1px solid var(--color-line-gold);
+  border-radius: 10px; color: var(--color-ice); padding: 12px; font: inherit; font-size: 16px;
+}
+.field::placeholder { color: var(--color-muted-2); }
+.field-error { color: var(--color-lose); font-size: 13px; margin-top: 6px; }
+
+/* Live-wins ticker */
+@keyframes mp-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.mp-ticker-track { display: inline-flex; gap: 2.5rem; white-space: nowrap; animation: mp-ticker 30s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .mp-ticker-track { animation: none; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Staggered game grid on desktop: every second tile drops a step */
+@media (min-width: 1024px) {
+  .mp-stagger > *:nth-child(even) { transform: translateY(20px); }
+}

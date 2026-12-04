@@ -22,20 +22,95 @@
   --font-body: "DM Sans", system-ui, sans-serif;
 }
 
-:root { color-scheme: dark; }
+/* ---- ApexBet look: semantic tokens, one-file palette flip ----
+ * :root = dark Sapphire Court (APPROVED, default).
+ * [data-theme="light"] = ApexBet light values. Every component reads
+ * these vars only — no literal hex past this block (except the always-dark
+ * CTA card and hero, which are dark in both themes by design). */
+:root {
+  color-scheme: dark;
+  --bg-page: #070d1a;
+  --bg-header: #0e1a2e;
+  --bg-card: #14213d;
+  --bg-card-2: #0f1930;
+  --bg-strip: #0e1a2e;
+  --bg-odds: #0f1930;
+  --text: #eef4ff;
+  --text-2: rgba(238, 244, 255, 0.7);
+  --text-3: rgba(238, 244, 255, 0.55);
+  --border: rgba(242, 194, 48, 0.25);
+  --border-soft: rgba(238, 244, 255, 0.1);
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --accent-text: #7fb0ff;
+  --gold-text: #ffd964;
+  --amber: #f59e0b;
+  --hot: #f97316;
+  --btn-primary-bg: linear-gradient(180deg, #ffd964, #d9a41c);
+  --btn-primary-text: #231600;
+  --btn-secondary-bg: rgba(238, 244, 255, 0.06);
+  --btn-secondary-text: #eef4ff;
+  --field-bg: #070d1a;
+  --shadow-sm: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* ApexBet light theme — measured from the live site 2026-12-04. */
+[data-theme="light"] {
+  color-scheme: light;
+  --color-navy: #f5f7f9;
+  --color-navy-2: #ffffff;
+  --color-steel: #ffffff;
+  --color-steel-2: #f5f8fc;
+  --color-gold: #b45309;
+  --color-gold-2: #d97706;
+  --color-gold-3: #92400e;
+  --color-ice: #0f1b2d;
+  --color-muted: #475569;
+  --color-muted-2: #64748b;
+  --color-sapphire: #2563eb;
+  --color-live: #dc2626;
+  --color-win: #1fa855;
+  --color-lose: #dc2626;
+  --color-line-gold: #e1e5ea;
+  --color-line-soft: #e8ecf1;
+  --bg-page: #f5f7f9;
+  --bg-header: #ffffff;
+  --bg-card: #ffffff;
+  --bg-card-2: #f5f8fc;
+  --bg-strip: #f5f8fc;
+  --bg-odds: #eaedf1;
+  --text: #0f1b2d;
+  --text-2: #475569;
+  --text-3: #64748b;
+  --border: #e1e5ea;
+  --border-soft: #e8ecf1;
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --accent-text: #2563eb;
+  --gold-text: #b45309;
+  --amber: #d97706;
+  --hot: #ea580c;
+  --btn-primary-bg: #2563eb;
+  --btn-primary-text: #ffffff;
+  --btn-secondary-bg: #eaedf1;
+  --btn-secondary-text: #2563eb;
+  --field-bg: #ffffff;
+  --shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.06), 0 4px 16px rgba(15, 27, 45, 0.05);
+}
 
 html, body { overflow-x: clip; }
 
 body {
-  background: var(--color-navy);
-  color: var(--color-ice);
+  background: var(--bg-page);
+  color: var(--text);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection { background: var(--color-gold); color: #231600; }
 
-/* Buttons — one style per intent (DESIGN.md §Components) */
+/* Buttons — one style per intent (DESIGN.md §Components).
+ * Legacy .btn-gold/.btn-glass keep working; they flip with the theme. */
 .btn-gold {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 48px; padding: 12px 20px; border-radius: 12px; border: 0; cursor: pointer;
@@ -51,37 +126,43 @@ body {
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2px solid var(--color-gold); outline-offset: 2px;
 }
+[data-theme="light"] .btn-gold {
+  background: var(--btn-primary-bg); color: var(--btn-primary-text);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
 .btn-glass {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 48px; padding: 12px 20px; border-radius: 12px; cursor: pointer;
-  background: rgba(238, 244, 255, 0.04); border: 1px solid var(--color-line-gold);
-  color: var(--color-ice); font-weight: 700; font-size: 15px;
+  background: var(--btn-secondary-bg); border: 1px solid var(--color-line-gold);
+  color: var(--btn-secondary-text); font-weight: 700; font-size: 15px;
   transition: background 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .btn-glass:hover { background: rgba(242, 194, 48, 0.08); border-color: rgba(242, 194, 48, 0.55); }
+[data-theme="light"] .btn-glass:hover { background: #dbe4f3; border-color: #2563eb; }
 .btn-ghost {
   background: none; border: 0; color: var(--color-gold); font: inherit; font-weight: 700;
   cursor: pointer; padding: 4px 2px;
 }
 .btn-ghost:hover { text-decoration: underline; }
+[data-theme="light"] .btn-ghost { color: var(--accent-text); }
 
-/* Cards — one elevation language: flat steel + gold hairline */
+/* Cards — one elevation language: flat surface + hairline border */
 .card {
-  background: var(--color-steel); border: 1px solid var(--color-line-gold);
-  border-radius: 18px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  background: var(--bg-card); border: 1px solid var(--border-soft);
+  border-radius: 12px; box-shadow: var(--shadow-sm);
 }
 .card-flat {
-  background: var(--color-steel-2); border: 1px solid var(--color-line-soft); border-radius: 16px;
+  background: var(--bg-card-2); border: 1px solid var(--border-soft); border-radius: 12px;
 }
 .micro-label {
   font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
-  color: var(--color-muted-2);
+  color: var(--text-3);
 }
 .field {
-  width: 100%; background: var(--color-navy); border: 1px solid var(--color-line-gold);
-  border-radius: 10px; color: var(--color-ice); padding: 12px; font: inherit; font-size: 16px;
+  width: 100%; background: var(--field-bg); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text); padding: 12px; font: inherit; font-size: 16px;
 }
-.field::placeholder { color: var(--color-muted-2); }
+.field::placeholder { color: var(--text-3); }
 .field-error { color: var(--color-lose); font-size: 13px; margin-top: 6px; }
 
 /* Live-wins ticker */
@@ -96,3 +177,272 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (min-width: 1024px) {
   .mp-stagger > *:nth-child(even) { transform: translateY(20px); }
 }
+
+/* ---- ApexBet look: shared component classes (.apx-*) ---- */
+
+.apx-wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 768px) { .apx-wrap { padding: 0 20px; } }
+
+.apx-card {
+  background: var(--bg-card); border: 1px solid var(--border-soft);
+  border-radius: 12px; box-shadow: var(--shadow-sm);
+}
+
+.apx-section-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.apx-section-icon {
+  width: 32px; height: 32px; border-radius: 8px; flex: none;
+  background: var(--accent-soft); color: var(--accent-text);
+  display: grid; place-items: center;
+}
+.apx-section-title {
+  font-family: var(--font-display); font-size: 17px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.02em; margin: 0; color: var(--text);
+  line-height: 1.1;
+}
+.apx-more {
+  margin-left: auto; color: var(--accent-text); font-weight: 700;
+  font-size: 13px; text-decoration: none; white-space: nowrap;
+}
+.apx-more:hover { text-decoration: underline; }
+.apx-arrow-btn {
+  width: 32px; height: 32px; border-radius: 8px; flex: none;
+  border: 1px solid var(--border); background: var(--bg-card);
+  color: var(--text-2); display: grid; place-items: center; cursor: pointer;
+}
+.apx-arrow-btn:hover { color: var(--accent-text); border-color: var(--accent); }
+
+.apx-pill {
+  padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+  background: transparent; color: var(--text-2); font: inherit; font-weight: 700;
+  font-size: 13px; cursor: pointer; white-space: nowrap; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.apx-pill:hover { border-color: var(--accent); color: var(--accent-text); }
+.apx-pill[aria-selected="true"], .apx-pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.apx-odds-btn {
+  background: var(--bg-odds); border: 1px solid transparent; border-radius: 8px;
+  padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  cursor: pointer; font: inherit; min-height: 52px; justify-content: center;
+}
+.apx-odds-btn:hover { border-color: var(--accent); }
+.apx-odds-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); }
+.apx-odds-value { font-size: 14px; font-weight: 800; color: var(--amber); font-variant-numeric: tabular-nums; }
+
+.apx-tabs { display: flex; gap: 20px; border-bottom: 1px solid var(--border-soft); overflow-x: auto; scrollbar-width: none; }
+.apx-tabs::-webkit-scrollbar { display: none; }
+.apx-tab {
+  padding: 10px 2px; border: 0; background: none; color: var(--text-2);
+  font: inherit; font-weight: 700; font-size: 14px; cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
+}
+.apx-tab[aria-selected="true"] { color: var(--accent-text); border-bottom-color: var(--accent); }
+
+.apx-list-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-soft); }
+.apx-list-row:last-child { border-bottom: 0; }
+
+.apx-btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 10px 18px; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--btn-primary-bg); color: var(--btn-primary-text);
+  font-weight: 800; font-size: 14px; letter-spacing: 0.02em; text-decoration: none;
+  transition: filter 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.apx-btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.apx-btn-primary:active { transform: translateY(1px); }
+.apx-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.apx-btn-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--btn-secondary-bg); color: var(--btn-secondary-text);
+  font-weight: 800; font-size: 14px; cursor: pointer; text-decoration: none;
+  transition: background 180ms, border-color 180ms;
+}
+.apx-btn-secondary:hover { border-color: var(--accent); }
+
+.apx-icon-btn {
+  width: 36px; height: 36px; border-radius: 999px; border: 0; flex: none;
+  background: var(--bg-odds); color: var(--accent-text);
+  display: grid; place-items: center; cursor: pointer;
+}
+.apx-icon-btn:hover { border: 1px solid var(--accent); }
+
+/* Responsive hiding (plain CSS — Tailwind's `hidden` loses to unlayered
+ * .apx-* display rules, so these live here instead). */
+.apx-hide-sm { display: none; }
+@media (min-width: 640px) { .apx-hide-sm { display: inline-flex; } }
+@media (max-width: 380px) { .apx-hide-xs { display: none; } }
+
+.apx-field {
+  width: 100%; background: var(--field-bg); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text); padding: 12px; font: inherit; font-size: 16px;
+}
+.apx-field::placeholder { color: var(--text-3); }
+
+/* Horizontal snap rail — homepage rows are rails, not grids */
+.apx-rail {
+  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding: 2px 2px 14px; scrollbar-width: none;
+}
+.apx-rail::-webkit-scrollbar { display: none; }
+.apx-rail > * { scroll-snap-align: start; flex: none; width: min(62vw, 200px); }
+@media (min-width: 768px) { .apx-rail > * { width: 200px; } }
+
+/* Quick-actions strip: 6 icon+label columns, scrolls on phones */
+.apx-quick { display: flex; }
+.apx-quick > a, .apx-quick > button {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center;
+  gap: 6px; padding: 12px 4px; text-decoration: none; color: var(--text);
+  font-size: 12px; font-weight: 700; background: none; border: 0; cursor: pointer;
+  font-family: inherit; border-radius: 8px;
+}
+.apx-quick > a:hover, .apx-quick > button:hover { background: var(--bg-card-2); }
+.apx-quick .apx-quick-icon { color: var(--accent-text); display: grid; place-items: center; }
+@media (max-width: 640px) {
+  .apx-quick { overflow-x: auto; scrollbar-width: none; }
+  .apx-quick::-webkit-scrollbar { display: none; }
+  .apx-quick > a, .apx-quick > button { min-width: 76px; }
+}
+
+/* Dark CTA card — dark in BOTH themes, gold headline */
+.apx-cta { background: #070d1a; color: #eef4ff; border-radius: 16px; }
+.apx-cta .apx-section-title { color: #eef4ff; }
+
+/* Hero stat chips (hero is dark in both themes) */
+.apx-hero-chip {
+  padding: 6px 12px; border-radius: 8px; background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14); color: #fff;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+}
+.apx-hero-chip b { color: #3ed97e; }
+
+/* ---- Relook leftovers (kept — secondary pages still use some) ---- */
+
+/* Horizontal snap rail — old .mp-rail */
+.mp-rail {
+  display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding: 4px 20px 18px; scrollbar-width: none;
+}
+.mp-rail::-webkit-scrollbar { display: none; }
+.mp-rail > * { scroll-snap-align: start; flex: none; width: min(68vw, 260px); }
+@media (min-width: 768px) { .mp-rail > * { width: 250px; } }
+
+/* Gold hairline sweep under section titles */
+.mp-rule {
+  height: 2px; width: 56px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-gold-2), var(--color-gold-3));
+  margin-top: 8px;
+}
+
+/* Game tile — landscape art, circular gold Play button overlapping the
+ * art's bottom-right corner, thin max-win meter under the title. */
+.mp-tile-play {
+  position: absolute; right: 12px; bottom: -20px; width: 44px; height: 44px;
+  border-radius: 999px; border: 2px solid var(--color-navy);
+  background: linear-gradient(180deg, var(--color-gold-2), var(--color-gold-3));
+  color: #231600; display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 6px 16px rgba(242, 194, 48, 0.35);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms;
+  text-decoration: none;
+}
+.mp-tile-play:hover { transform: scale(1.08); filter: brightness(1.06); }
+.mp-meter { height: 4px; border-radius: 4px; background: var(--color-line-soft); overflow: hidden; }
+.mp-meter > span { display: block; height: 100%; background: linear-gradient(90deg, var(--color-gold-2), var(--color-gold-3)); }
+[data-theme="light"] .mp-meter > span { background: var(--accent); }
+
+/* Featured spotlight card (lobby) */
+.mp-spotlight {
+  position: relative; overflow: hidden; border-radius: 12px;
+  background: var(--bg-card); border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Sticky filter bar */
+.mp-sticky-bar {
+  position: sticky; top: 56px; z-index: 40; margin: 0 -20px; padding: 10px 20px;
+  background: rgba(7, 13, 26, 0.94); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-line-soft);
+}
+[data-theme="light"] .mp-sticky-bar { background: rgba(255, 255, 255, 0.94); }
+@media (min-width: 1024px) { .mp-sticky-bar { top: 0; } }
+
+/* Segmented tabs (wallet cashier, admin sections) */
+.mp-tabs { display: flex; gap: 6px; padding: 4px; border-radius: 12px; background: var(--color-navy); border: 1px solid var(--color-line-soft); }
+.mp-tab {
+  flex: 1; min-height: 42px; border-radius: 9px; border: 0; cursor: pointer;
+  background: transparent; color: var(--color-muted); font: inherit; font-weight: 800; font-size: 14px;
+  transition: background 180ms, color 180ms;
+}
+.mp-tab[aria-selected="true"] { background: linear-gradient(180deg, var(--color-gold-2), var(--color-gold-3)); color: #231600; }
+[data-theme="light"] .mp-tab[aria-selected="true"] { background: var(--accent); color: #fff; }
+
+/* Ledger / data tables — horizontal scroll on phones, never clipped */
+.mp-table-wrap { overflow-x: auto; scrollbar-width: thin; }
+.mp-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+.mp-table th {
+  text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--color-muted-2); padding: 10px 12px; border-bottom: 1px solid var(--color-line-soft); white-space: nowrap;
+}
+.mp-table td { padding: 12px; border-bottom: 1px solid var(--color-line-soft); white-space: nowrap; }
+.mp-table tr:last-child td { border-bottom: 0; }
+
+/* Status pills */
+.mp-pill {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.mp-pill-win { background: rgba(62, 217, 126, 0.16); color: var(--color-win); }
+.mp-pill-lose { background: rgba(255, 138, 128, 0.14); color: var(--color-lose); }
+.mp-pill-gold { background: rgba(242, 194, 48, 0.16); color: var(--color-gold-2); }
+.mp-pill-ice { background: rgba(238, 244, 255, 0.08); color: var(--color-muted); }
+.mp-pill-live { background: rgba(229, 50, 45, 0.16); color: var(--color-live); }
+.mp-pill-blue { background: rgba(59, 130, 246, 0.18); color: #7fb0ff; }
+[data-theme="light"] .mp-pill-ice { background: rgba(15, 27, 45, 0.06); }
+[data-theme="light"] .mp-pill-blue { color: var(--accent-text); }
+
+/* Settings / nav list rows */
+.mp-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 15px 16px; background: none; border: 0; border-bottom: 1px solid var(--color-line-soft);
+  color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none;
+}
+.mp-row:last-child { border-bottom: 0; }
+.mp-row:hover { background: rgba(242, 194, 48, 0.06); }
+[data-theme="light"] .mp-row:hover { background: rgba(37, 99, 235, 0.06); }
+.mp-row .mp-row-chev { margin-left: auto; color: var(--color-muted-2); }
+
+/* Level progress bar */
+.mp-progress { height: 8px; border-radius: 8px; background: var(--color-line-soft); overflow: hidden; }
+.mp-progress > span { display: block; height: 100%; background: linear-gradient(90deg, var(--color-gold-2), var(--color-gold-3)); }
+[data-theme="light"] .mp-progress > span { background: var(--accent); }
+
+/* Arena stage (game rooms) */
+.mp-arena {
+  background: var(--color-felt);
+  background-image: radial-gradient(120% 100% at 50% 0%, rgba(242, 194, 48, 0.08), transparent 55%);
+  border: 1px solid var(--color-line-gold); border-radius: 12px;
+}
+
+/* Floating deck cards in the hero */
+@keyframes mp-float { 0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); } 50% { transform: translateY(-8px) rotate(var(--tilt, 0deg)); } }
+.mp-deck-card { animation: mp-float 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mp-deck-card { animation: none; } }
+
+/* Lobby grid — 3 cols from 768px, 4 from 1100px */
+@media (min-width: 768px) { .mp-games-grid { grid-template-columns: repeat(3, 1fr) !important; } }
+@media (min-width: 1100px) { .mp-games-grid { grid-template-columns: repeat(4, 1fr) !important; } }
+
+/* Spotlight — art left / info right from 700px up */
+@media (min-width: 700px) {
+  .mp-spotlight { grid-template-columns: 1fr 1fr !important; }
+}
+
+/* Hero split — two columns from 900px up */
+@media (min-width: 900px) {
+  .hero-grid { grid-template-columns: 1.05fr 0.95fr !important; }
+}
+
+/* Crash multiplier pulse */
+@keyframes mp-pulse-gold { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+.mp-live-mult { animation: mp-pulse-gold 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .mp-live-mult { animation: none; } }

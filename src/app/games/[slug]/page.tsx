@@ -1,63 +1,136 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getGame } from "@/lib/games";
+import { getGame, type Currency } from "@/lib/games";
 import { TILE_GAMES } from "@/lib/tiles";
+import CrashRoom from "@/components/games/CrashRoom";
+import ChanceRoom from "@/components/games/ChanceRoom";
+import SkillRoom from "@/components/games/SkillRoom";
+import TriviaRoom from "@/components/games/TriviaRoom";
+import HistoryRail from "@/components/games/HistoryRail";
 
 export const dynamic = "force-dynamic";
 
-/** One game room shell — same shell for all 46 games: stake controls,
- * balance, provably-fair hash (Crash), history. The playable engine
- * lands in the full-rebuild phase; this shell never fakes a result. */
+const CRASH_SLUGS = new Set(["aviator-gold", "jet-fly", "car-crash", "balloon-burst"]);
+
+const SKILL_SLUGS = new Set([
+  "fruit-ninja",
+  "candy-crush",
+  "tetris",
+  "whack-a-mole",
+  "memory-match",
+  "snake",
+  "2048",
+  "bingo-blitz",
+  "brick-breaker",
+  "stack-tower",
+  "bubble-shooter",
+  "bullseye-darts",
+  "connect-four",
+  "rocket-shooter",
+]);
+
+/** Min stake from the tile meta ("GH₵ 1", "5 coins", "GH₵ 10" …). */
+function parseMin(min: string | undefined, currency: Currency): number {
+  const fallback = currency === "coins" ? 5 : 1;
+  if (!min) return fallback;
+  const match = min.match(/[\d.]+/);
+  const n = match ? Number(match[0]) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : fallback;
+}
+
+/** Playable game arena: ApexBet header row (icon chip + name + badge +
+ * RTP/min meta), the room in a section card — felt tint ONLY for
+ * table/live rooms — provably-fair strip for crash games, and the last
+ * 10 rounds below. Every outcome comes from the server — nothing on
+ * this page is faked. */
 export default async function GameRoomPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const game = getGame(slug);
   if (!game) notFound();
   const meta = TILE_GAMES.find((g) => g.slug === slug)?.meta;
-  const isCrash = ["aviator-gold", "jet-fly", "car-crash", "balloon-burst"].includes(slug);
+  const minStake = parseMin(meta?.min, game.currency);
+  const rtp = meta?.rtp ?? "95%";
+  const isCrash = CRASH_SLUGS.has(slug);
+  const family = isCrash ? "crash" : slug === "trivia" ? "trivia" : SKILL_SLUGS.has(slug) ? "skill" : "chance";
+  const isTable = meta?.tag === "table" || meta?.tag === "live";
 
   return (
-    <div style={{ maxWidth: 760, margin: "0 auto", padding: "24px 20px 0" }}>
-      <Link href="/games" style={{ color: "var(--color-gold)", fontWeight: 700, textDecoration: "none" }}>← Back to lobby</Link>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12, marginTop: 14 }}>
-        <div>
-          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(28px, 5vw, 40px)", textTransform: "uppercase", margin: 0 }}>{game.name}</h1>
-          <p style={{ margin: "6px 0 0", color: "var(--color-muted)" }}>
-            Min {meta?.min ?? (game.currency === "coins" ? "5 coins" : "GH₵ 1")} · RTP {meta?.rtp ?? "95%"} · Max win ×{game.maxMultiplier} · {game.currency === "coins" ? "Coins" : "Cash"}
+    <div style={{ maxWidth: 760, margin: "0 auto", padding: "24px 20px 120px" }}>
+      <Link href="/games" style={{ color: "var(--accent-text, var(--accent, #2563EB))", fontWeight: 700, textDecoration: "none" }}>← Back to lobby</Link>
+
+      {/* Header row: icon chip + name + badge + meta */}
+      <div style={{ display: "flex", gap: 14, alignItems: "flex-start", marginTop: 14 }}>
+        <span
+          aria-hidden="true"
+          style={{
+            flex: "none",
+            width: 44,
+            height: 44,
+            borderRadius: 8,
+            background: "var(--accent-soft, rgba(59,130,246,.14))",
+            color: "var(--accent-text, var(--accent, #2563EB))",
+            display: "grid",
+            placeItems: "center",
+          }}
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M8 5v14l11-7L8 5z" />
+          </svg>
+        </span>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <h1 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(24px, 5vw, 32px)", fontWeight: 800, textTransform: "uppercase", letterSpacing: ".02em", margin: 0 }}>
+              {game.name}
+            </h1>
+            <span
+              style={{
+                flex: "none",
+                background: "var(--bg-odds, rgba(238,244,255,.04))",
+                border: "1px solid var(--border-soft, var(--color-line-soft))",
+                borderRadius: 999,
+                padding: "4px 10px",
+                fontSize: 11,
+                fontWeight: 800,
+                textTransform: "uppercase",
+                letterSpacing: ".04em",
+                color: "var(--text-2, var(--color-muted))",
+              }}
+            >
+              {meta?.tag ?? "arcade"}
+            </span>
+          </div>
+          <p style={{ margin: "6px 0 0", color: "var(--text-2, var(--color-muted))", fontSize: 14 }}>
+            Min {meta?.min ?? (game.currency === "coins" ? "5 coins" : "GH₵ 1")} · RTP {rtp} · Max win ×{game.maxMultiplier} · {game.currency === "coins" ? "Coins" : "Cash"}
           </p>
         </div>
-        <span style={{ flex: "none", background: "rgba(7,13,26,.85)", border: "1px solid var(--color-line-soft)", borderRadius: 999, padding: "4px 9px", fontSize: 11, fontWeight: 800 }}>{meta?.tag ?? "arcade"}</span>
       </div>
 
-      <div className="card" style={{ marginTop: 20, minHeight: 260, display: "grid", placeItems: "center", background: "var(--color-felt)", padding: 24, textAlign: "center" }}>
-        <div>
-          <div style={{ fontFamily: "var(--font-display)", fontSize: 28, textTransform: "uppercase" }}>{game.name}</div>
-          <p style={{ color: "var(--color-muted)", margin: "8px 0 0" }}>The playable {game.name} room lands in the full rebuild. No result is faked here.</p>
-        </div>
-      </div>
-
-      <div className="card" style={{ marginTop: 14, padding: 18 }}>
-        <div className="micro-label" style={{ marginBottom: 10 }}>Your stake</div>
-        <div style={{ display: "flex", gap: 8 }}>
-          <input className="field" inputMode="decimal" placeholder={game.currency === "coins" ? "5" : "1.00"} aria-label="Stake" />
-          <span style={{ alignSelf: "center", fontWeight: 800, color: "var(--color-muted)" }}>{game.currency === "coins" ? "coins" : "GH₵"}</span>
-        </div>
-        <p style={{ margin: "10px 0 0", fontSize: 13, color: "var(--color-muted)" }}>Sign in to play — your balance shows here once you are signed in.</p>
-        <button type="button" className="btn-gold" style={{ width: "100%", marginTop: 14 }} disabled>Play — coming in the full rebuild</button>
+      <div
+        className="card apx-card"
+        style={{
+          marginTop: 20,
+          padding: 16,
+          ...(isTable ? { background: "var(--color-felt)" } : {}),
+        }}
+      >
+        {family === "crash" && <CrashRoom game={game} minStake={minStake} rtp={rtp} />}
+        {family === "chance" && <ChanceRoom game={game} minStake={minStake} rtp={rtp} />}
+        {family === "skill" && <SkillRoom game={game} minStake={minStake} rtp={rtp} />}
+        {family === "trivia" && <TriviaRoom game={game} minStake={minStake} rtp={rtp} />}
       </div>
 
       {isCrash && (
-        <div className="card" style={{ marginTop: 14, padding: 18 }}>
+        <div className="card apx-card" style={{ marginTop: 14, padding: 18 }}>
           <div className="micro-label" style={{ marginBottom: 8 }}>Provably fair</div>
-          <p style={{ margin: 0, fontSize: 14, color: "var(--color-muted)", lineHeight: 1.6 }}>
-            Every Crash round is committed by HMAC-SHA256 before takeoff. The server seed is revealed only after the round finishes, so the crash point can be checked — the client never draws its own point.
+          <p style={{ margin: 0, fontSize: 14, color: "var(--text-2, var(--color-muted))", lineHeight: 1.6 }}>
+            Every Crash round is committed by HMAC-SHA256 before takeoff: the round hash, client seed and nonce are shown
+            in the room above, and the server seed is revealed only after the round finishes — so the crash point can be
+            recomputed and checked. The client never draws its own point.
           </p>
         </div>
       )}
 
-      <div className="card" style={{ marginTop: 14, padding: 18 }}>
-        <div className="micro-label" style={{ marginBottom: 8 }}>History</div>
-        <p style={{ margin: 0, fontSize: 14, color: "var(--color-muted)" }}>No rounds played yet.</p>
-      </div>
+      <HistoryRail />
     </div>
   );
 }

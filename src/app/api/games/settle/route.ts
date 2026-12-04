@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     const settled = await settleGame(user.id, body.game, body.currency, stake, payout,
       { ...(body.result ?? {}), ...(body.roundId ? { roundId: body.roundId } : {}) },
       body.roundId ? { roundId: body.roundId } : undefined);
-    return ok({ game: body.game, currency: body.currency, stake, payout: settled.payout, cash: settled.cash, coins: settled.coins, sim: settled.sim, xp: settled.xp, level: settled.level, gameResultId: settled.gameResult.id });
+    return ok({ game: body.game, currency: body.currency, stake, payout: settled.payout, cash: settled.cash, coins: settled.coins, sim: settled.sim, xp: settled.xp, level: settled.level, stakeBalance: settled.stakeBalance, winningsBalance: settled.winningsBalance, gameResultId: settled.gameResult.id });
   } catch (err) {
     if (err instanceof AuthError) return toErrorResponse(err);
     if (err instanceof Error) return fail(err.message, 400);

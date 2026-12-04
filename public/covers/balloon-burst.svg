@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200" role="img">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14213D"/><stop offset="1" stop-color="#070D1A"/></linearGradient>
+<radialGradient id="glow" cx="0.85" cy="0.08" r="0.9"><stop offset="0" stop-color="#3B82F6" stop-opacity="0.35"/><stop offset="1" stop-color="#3B82F6" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="320" height="200" fill="url(#bg)"/><rect width="320" height="200" fill="url(#glow)"/>
+<circle cx="28" cy="26" r="2" fill="#FFD964"/><circle cx="292" cy="34" r="2.5" fill="#FFD964"/><circle cx="262" cy="168" r="2" fill="#3B82F6"/>
+<rect x="24" y="188" width="64" height="3" rx="1.5" fill="#F2C230"/>
+<circle cx="120" cy="82" r="24" fill="#E5322D"/><circle cx="160" cy="68" r="26" fill="#F2C230"/><circle cx="200" cy="84" r="22" fill="#3B82F6"/><path d="M120 106 Q116 130 128 146 M160 94 Q160 128 152 148 M200 106 Q204 128 192 146" stroke="#EEF4FF" stroke-width="2" fill="none"/><path d="M228 120 l3.4799999999999995 7.08 7.800000000000001 1.08 l-5.64 5.4 1.32 7.68 l-7.08 -3.7199999999999998 l-7.08 3.7199999999999998 l1.32 -7.68 l-5.64 -5.4 7.800000000000001 -1.08 Z" fill="#FFD964"/>
+</svg>

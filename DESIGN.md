@@ -59,3 +59,50 @@ Hero 3D (Three.js, lazy, `dynamic()`, static fallback, pauses off-screen, ≤250
 ## Do's and Don'ts
 - Do: one purpose per page, one main CTA, real numbers only, real photos / real game art only.
 - Don't: invent offers, odds, RTPs, winners, review counts, awards, licences; emoji as icons; name-initial avatars; flat SVG covers where real art exists; a second header row; a wall of text; a purple-to-blue gradient; a card inside a card.
+
+## APEX LOOK (2026-12-04 — Prince: "rebuild it with the reference of ApexBet and its looks")
+
+ApexBet (`~/workspace/apexbet/site/`, live https://apexbet.site, screenshot
+`~/workspace/apex-live-2026-11-21.png`, live study 2026-12-04 18:07) is the
+visual reference for MonarchPlay's LOOK — layout, components, feel — never
+its identity (no ApexBet name, bolt mark, wording, or banner images), and
+never its sportsbook content (MonarchPlay stays a 46-game casino).
+
+ApexBet's look: top header ~60px (logo left, nav centre, search + theme
+toggle + Login/Join pills right, centred ~1040px column); wide rounded
+banner hero (~16px radius, headline baked into art, stat chips); quick-actions
+card (6 icon+label columns); section cards with icon-chip + bold caps
+headers + "More ›"; casino cards as full-bleed art rows with name + player
+count over a bottom gradient, HOT pill top-left; filter pills (active = solid
+accent); odds buttons (pale bg, tiny grey label over a larger amber figure);
+vertical hairline lists; white footer with top border, GENERAL links, 18+
+badge. Clean sans, generous white space, 12–16px radii, light shadows.
+
+The rebuild is token-driven (`src/app/globals.css`): `:root` = dark Sapphire
+Court (approved default), `[data-theme="light"]` = ApexBet light. A theme
+toggle in the header flips it; the palette flips in that one file.
+
+### Palette differences — ApexBet vs Sapphire Court (for Prince's one-tap pick)
+
+| Token | ApexBet (live, LIGHT default) | Sapphire Court (MonarchPlay, approved) |
+|---|---|---|
+| Page background | Pale blue-grey `#F5F7F9` | Deep navy `#070D1A` |
+| Header / cards | White `#FFFFFF` | Navy `#0E1A2E` / steel `#14213D` |
+| Card inner / strips | Pale `#F5F8FC` | Navy-2 `#0E1A2E` / steel-2 `#0F1930` |
+| Text | Near-black navy `#0F1B2D` | Ice `#EEF4FF` |
+| Secondary text | Slate `#475569` / `#64748B` | `rgba(238,244,255,.70/.55)` |
+| Borders | Light grey-blue `#E1E5EA` | Gold hairline `rgba(242,194,48,.25)` |
+| Primary accent | Royal blue `~#2563EB` | Sapphire `#3B82F6` |
+| Primary button | Solid royal blue, white text | Gold gradient `#FFD964→#D9A41C`, dark text |
+| Gold / amber figures | Amber `#D97706–#F59E0B` | Classic gold `#F2C230` |
+| Success green | Deep `#1FA855` | Bright `#3ED97E` |
+| HOT badge | Red/orange | Orange `#F97316` |
+| Radius | 12px cards/tiles, pill buttons | 12px cards/tiles (adopted from ApexBet), pill buttons |
+| Fonts | Plain sans (Inter/system-like) | Space Grotesk + DM Sans (approved, kept) |
+| Hero | Photographic banner, dark maroon/black | Navy gradient + SVG art, dark in both themes |
+
+Dark mode exists on ApexBet too (page `#04060A`, header `#010718`, cards
+`#0A0D13`, same blue + amber) — close to Sapphire Court's darkness, but with
+blue/amber accents instead of gold. **Decision pending with Prince:** light
+like ApexBet, or dark Sapphire Court with ApexBet's layout (current default).
+

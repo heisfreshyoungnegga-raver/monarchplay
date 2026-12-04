@@ -54,6 +54,26 @@ export async function POST(req: Request) {
       if (codeRow) await tx.redemption.create({ data: { userId: user.id, codeId: codeRow.id, coins: 5 } });
       return user;
     });
+    // free_coins(signup) promotions — best-effort, never blocks signup.
+    try {
+      const now = new Date();
+      const promos = await prisma.promotion.findMany({
+        where: {
+          active: true, type: "free_coins", trigger: "signup", startAt: { lte: now },
+          AND: [
+            { OR: [{ endAt: null }, { endAt: { gte: now } }] },
+            codeRow ? { OR: [{ targetAdminId: null }, { targetAdminId: codeRow.adminId }] } : { targetAdminId: null },
+          ],
+        },
+      });
+      for (const p of promos) {
+        if (!p.coinAmount) continue;
+        await prisma.$transaction(async (tx) => {
+          await tx.promotionGrant.create({ data: { promotionId: p.id, userId: created.id, amount: p.coinAmount!, wallet: "coins" } });
+          await tx.user.update({ where: { id: created.id }, data: { coins: { increment: p.coinAmount! } } });
+        });
+      }
+    } catch { /* promotions are best-effort */ }
     await setSessionCookie(await createSession(created.id, "user"));
     return ok({ user: publicUser(created), referredBonusCoins: codeRow ? 5 : 0 }, 201);
   } catch (err) {

@@ -5,6 +5,21 @@ import { getGame } from "./games";
 import { dec, round2 } from "./money";
 import { getCrashRound } from "./crash";
 import { PLAY_GATED_GAMES } from "./play";
+import { skillPayout } from "./skill-tiers";
+import { creditWinProfit, clampWinnings } from "./win-logic";
+import { checkPlayLimits } from "./limits";
+
+/**
+ * Skill games settle through /api/games/settle with a client-reported
+ * score — the server re-validates the payout against the tier table
+ * (skillPayout), so a client can never mint money by inventing a
+ * score. Trivia is NOT here — it grades through its own route.
+ */
+export const SKILL_GAME_SLUGS = new Set([
+  "fruit-ninja", "candy-crush", "tetris", "whack-a-mole", "memory-match",
+  "snake", "2048", "bingo-blitz", "brick-breaker", "stack-tower",
+  "bubble-shooter", "bullseye-darts", "connect-four", "rocket-shooter",
+]);
 
 /**
  * The single server-side settlement path (MonarchPlay clean implementation
@@ -74,16 +89,37 @@ export async function settleGame(
     if (mult > round.crashPoint + 1e-9) throw new Error("Cash-out exceeds the crash point");
   }
 
+  // Skill games: the payout must match the tier the reported score earns.
+  if (SKILL_GAME_SLUGS.has(gameSlug) && !opts?.viaPlay) {
+    const score = result && typeof result.score === "number" ? result.score : null;
+    if (score === null) throw new Error("A score is required to settle this game");
+    const allowed = skillPayout(gameSlug, stake, score);
+    if (payout > allowed + 1e-9) throw new Error(`Payout exceeds the tier for that score (max ${allowed})`);
+  }
+
   const settled = await prisma.$transaction(async (tx) => {
     const user = await tx.user.findUnique({ where: { id: userId } });
     if (!user || !user.active) throw new AuthError(401, "Account not found or inactive");
     if (user.blockedAt) throw new AuthError(403, "This account is blocked");
+    // Per-player limits (max stake, daily loss, cool-off, self-exclusion).
+    const limits = await checkPlayLimits(tx, userId, currency, stake);
+    if (!limits.ok) throw new Error(limits.reason ?? "Play limit reached");
     const cash = dec(user.cashBalance);
     const coins = user.coins;
     if (currency === "cash" && cash < stake) throw new Error("Insufficient cash balance");
     if (currency === "coins" && coins < stake) throw new Error("Insufficient coins");
 
-    const newCash = currency === "cash" ? round2(cash - stake + payout) : cash;
+    // Win-allowance cap (owner dial, silent): only the PROFIT is capped,
+    // the stake always returns in full. The credited payout may be less
+    // than the requested one — that is the credited amount, returned as-is.
+    let effectivePayout = payout;
+    let winningsBalance = 0;
+    if (currency === "cash" && payout > stake) {
+      const fiat = user.currency ?? "GHS";
+      const { credited } = await creditWinProfit(tx, userId, fiat, round2(payout - stake));
+      effectivePayout = round2(stake + credited);
+    }
+    const newCash = currency === "cash" ? round2(cash - stake + effectivePayout) : cash;
     const newCoins = currency === "coins" ? coins - Math.floor(stake) + Math.floor(payout) : coins;
     const xp = user.xp + 1;
     const level = Math.floor(xp / 100) + 1;
@@ -96,6 +132,13 @@ export async function settleGame(
         level,
       },
     });
+    if (currency === "cash") {
+      await clampWinnings(tx, userId, newCash);
+      try {
+        const ww = await tx.winWallet.findUnique({ where: { userId } });
+        winningsBalance = ww ? dec(ww.winnings) : 0;
+      } catch { winningsBalance = 0; }
+    }
     const gameResult = await tx.gameResult.create({
       data: {
         userId,
@@ -103,20 +146,44 @@ export async function settleGame(
         currency,
         fiatCurrency: user.currency ?? "GHS",
         stake: new Prisma.Decimal(round2(stake).toFixed(2)),
-        payout: new Prisma.Decimal(round2(payout).toFixed(2)),
+        payout: new Prisma.Decimal(round2(effectivePayout).toFixed(2)),
         result: result ? (result as Prisma.InputJsonValue) : Prisma.JsonNull,
       },
     });
-    return { updated, gameResult };
+    return { updated, gameResult, effectivePayout, winningsBalance };
   });
 
+  // Jackpot contributions (best-effort, outside the settle transaction
+  // so a missing jackpot table can never break a settle): a % of every
+  // cash stake feeds the active jackpots for this game (or "all").
+  if (currency === "cash") {
+    void contributeJackpot(gameSlug, stake).catch(() => {});
+  }
+
   return {
-    payout: currency === "coins" ? Math.floor(payout) : round2(payout),
+    payout: currency === "coins" ? Math.floor(settled.effectivePayout) : round2(settled.effectivePayout),
     cash: dec(settled.updated.cashBalance),
     coins: settled.updated.coins,
     sim: dec(settled.updated.simBalance),
     xp: settled.updated.xp,
     level: settled.updated.level,
+    stakeBalance: round2(dec(settled.updated.cashBalance) - settled.winningsBalance),
+    winningsBalance: round2(settled.winningsBalance),
     gameResult: settled.gameResult,
   };
+}
+
+/** Feed active jackpots from a cash stake. Best-effort: any failure
+ * (e.g. tables not migrated yet) is swallowed — the settle already landed. */
+async function contributeJackpot(gameSlug: string, stake: number): Promise<void> {
+  const jackpots = await prisma.jackpot.findMany({ where: { active: true, OR: [{ gameSlug }, { gameSlug: "all" }] }, select: { id: true, contributionPct: true } });
+  for (const j of jackpots) {
+    const amount = round2((stake * dec(j.contributionPct)) / 100);
+    if (amount <= 0) continue;
+    await prisma.jackpotPot.upsert({
+      where: { jackpotId: j.id },
+      create: { jackpotId: j.id, pot: amount },
+      update: { pot: { increment: amount } },
+    });
+  }
 }

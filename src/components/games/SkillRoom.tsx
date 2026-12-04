@@ -89,7 +89,7 @@ export default function SkillRoom({ game, minStake }: RoomProps) {
           minHeight: 280,
           borderRadius: 14,
           border: "1px solid var(--border-soft, var(--color-line-soft))",
-          background: "linear-gradient(180deg, var(--bg-odds, rgba(238,244,255,.04)), var(--bg-card-2, rgba(238,244,255,.01)))",
+          background: "linear-gradient(180deg, var(--bg-odds, rgba(255,246,216,.04)), var(--bg-card-2, rgba(255,246,216,.01)))",
           padding: 16,
         }}
       >
@@ -199,7 +199,7 @@ function PadButton({ label, onPress, ariaLabel }: { label: string; onPress: () =
         height: 44,
         borderRadius: 10,
         border: "1px solid var(--border, var(--color-line-gold))",
-        background: "var(--bg-odds, rgba(238,244,255,.06))",
+        background: "var(--bg-odds, rgba(255,246,216,.06))",
         color: "var(--text, var(--color-ice))",
         fontSize: 18,
         fontWeight: 800,
@@ -416,7 +416,7 @@ function CandyCrush({ running, onFinish, stake }: SkillGameProps) {
                 fontSize: 24,
                 borderRadius: 10,
                 border: "1px solid var(--border-soft, var(--color-line-soft))",
-                background: "var(--bg-odds, rgba(238,244,255,.05))",
+                background: "var(--bg-odds, rgba(255,246,216,.05))",
                 cursor: "pointer",
                 touchAction: "manipulation",
               }}
@@ -445,7 +445,7 @@ const TETROMINOES: number[][][] = [
 ];
 const TETRIS_COLS = 10;
 const TETRIS_ROWS = 16;
-const TETRIS_COLORS = ["#f2c230", "#3b82f6", "#3ed97e", "#e5322d", "#b06fd6", "#ff8a80", "#5ec8e5"];
+const TETRIS_COLORS = ["#f2c230", "#8a7cff", "#3ed97e", "#e5322d", "#b06fd6", "#ff8a80", "#5ec8e5"];
 
 function rotateMatrix(m: number[][]): number[][] {
   return m[0].map((_, i) => m.map((row) => row[i]).reverse());
@@ -598,7 +598,7 @@ function Tetris({ running, onFinish, stake }: SkillGameProps) {
               style={{
                 aspectRatio: "1",
                 borderRadius: 2,
-                background: v === 0 ? "var(--bg-odds, rgba(238,244,255,.04))" : TETRIS_COLORS[(v - 1) % TETRIS_COLORS.length],
+                background: v === 0 ? "var(--bg-odds, rgba(255,246,216,.04))" : TETRIS_COLORS[(v - 1) % TETRIS_COLORS.length],
               }}
             />
           )),
@@ -679,7 +679,7 @@ function WhackAMole({ running, onFinish, stake }: SkillGameProps) {
               aspectRatio: "1",
               borderRadius: "50%",
               border: "1px solid var(--border-soft, var(--color-line-soft))",
-              background: i === active ? (golden ? "rgba(242,194,48,.35)" : "rgba(62,217,126,.25)") : "var(--bg-odds, rgba(238,244,255,.05))",
+              background: i === active ? (golden ? "rgba(242,194,48,.35)" : "rgba(62,217,126,.25)") : "var(--bg-odds, rgba(255,246,216,.05))",
               fontSize: 34,
               cursor: "pointer",
             }}
@@ -1050,7 +1050,7 @@ function Game2048({ running, onFinish }: SkillGameProps) {
               placeItems: "center",
               fontWeight: 800,
               fontSize: v >= 128 ? 18 : 22,
-              background: v === 0 ? "var(--bg-odds, rgba(238,244,255,.05))" : v >= 512 ? "rgba(242,194,48,.5)" : v >= 64 ? "rgba(242,194,48,.28)" : "var(--accent-soft, rgba(59,130,246,.25))",
+              background: v === 0 ? "var(--bg-odds, rgba(255,246,216,.05))" : v >= 512 ? "rgba(242,194,48,.5)" : v >= 64 ? "rgba(242,194,48,.28)" : "var(--accent-soft, rgba(242,194,48,.25))",
               color: "var(--text, var(--color-ice))",
               border: "1px solid var(--border-soft, var(--color-line-soft))",
             }}
@@ -1195,7 +1195,7 @@ function BingoBlitz({ running, onFinish, stake }: SkillGameProps) {
                   aspectRatio: "1",
                   borderRadius: 8,
                   border: `1px solid ${isDaubed ? "var(--gold, var(--color-gold))" : "var(--border-soft, var(--color-line-soft))"}`,
-                  background: isDaubed ? "rgba(242,194,48,.3)" : isCalled ? "rgba(62,217,126,.18)" : "var(--bg-odds, rgba(238,244,255,.04))",
+                  background: isDaubed ? "rgba(242,194,48,.3)" : isCalled ? "rgba(62,217,126,.18)" : "var(--bg-odds, rgba(255,246,216,.04))",
                   color: "var(--text, var(--color-ice))",
                   fontSize: 15,
                   fontWeight: 800,
@@ -1210,7 +1210,7 @@ function BingoBlitz({ running, onFinish, stake }: SkillGameProps) {
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginTop: 12, justifyContent: "center" }}>
         {called.slice(-10).map((n) => (
-          <span key={n} style={{ padding: "3px 8px", borderRadius: 999, background: "rgba(238,244,255,.07)", fontSize: 12, fontWeight: 700 }}>
+          <span key={n} style={{ padding: "3px 8px", borderRadius: 999, background: "rgba(255,246,216,.07)", fontSize: 12, fontWeight: 700 }}>
             {n}
           </span>
         ))}
@@ -1311,10 +1311,10 @@ function BrickBreaker({ running, onFinish, stake }: SkillGameProps) {
           if (!alive) return;
           const r = Math.floor(i / BB_COLS);
           const c = i % BB_COLS;
-          ctx.fillStyle = ["#f2c230", "#3b82f6", "#3ed97e", "#e5322d", "#b06fd6"][r % 5];
+          ctx.fillStyle = ["#f2c230", "#8a7cff", "#3ed97e", "#e5322d", "#b06fd6"][r % 5];
           ctx.fillRect(c * bw + 2, 30 + r * 22, bw - 4, 18);
         });
-        ctx.fillStyle = "#eef4ff";
+        ctx.fillStyle = "#FFF6D8";
         ctx.fillRect(s.paddleX, BB_H - 24, 60, 10);
         ctx.beginPath();
         ctx.arc(s.ball.x, s.ball.y, 6, 0, Math.PI * 2);
@@ -1477,7 +1477,7 @@ function StackTower({ running, onFinish, stake }: SkillGameProps) {
               width: `${b.w}%`,
               bottom: i * 24,
               height: 22,
-              background: i === 0 ? "#3b82f6" : i % 2 === 0 ? "#f2c230" : "#3ed97e",
+              background: i === 0 ? "#8a7cff" : i % 2 === 0 ? "#f2c230" : "#3ed97e",
               borderRadius: 4,
             }}
           />
@@ -1581,7 +1581,7 @@ function BubbleShooter({ running, onFinish, stake }: SkillGameProps) {
               fontSize: 22,
               borderRadius: "50%",
               border: "1px solid var(--border-soft, var(--color-line-soft))",
-              background: b === "" ? "var(--bg-odds, rgba(238,244,255,.04))" : "var(--bg-odds, rgba(238,244,255,.08))",
+              background: b === "" ? "var(--bg-odds, rgba(255,246,216,.04))" : "var(--bg-odds, rgba(255,246,216,.08))",
               cursor: b === "" ? "default" : "pointer",
               opacity: b === "" ? 0.25 : 1,
             }}
@@ -1653,13 +1653,13 @@ function BullseyeDarts({ running, onFinish, stake }: SkillGameProps) {
         <span>Total: {total}</span>
       </div>
       <div style={{ display: "grid", placeItems: "center" }}>
-        <div style={{ position: "relative", width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(circle, #f2c230 0 12%, #e5322d 12% 30%, #eef4ff 30% 55%, #14213d 55% 100%)", border: "3px solid var(--gold, var(--color-gold))" }}>
+        <div style={{ position: "relative", width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(circle, #f2c230 0 12%, #e5322d 12% 30%, #FFF6D8 30% 55%, #141828 55% 100%)", border: "3px solid var(--gold, var(--color-gold))" }}>
           <div style={{ position: "absolute", left: `${aimX}%`, top: `${aimY}%`, transform: "translate(-50%,-50%)", fontSize: 22 }}>🎯</div>
         </div>
       </div>
       <div style={{ display: "flex", gap: 8, justifyContent: "center", marginTop: 12 }}>
         {scores.map((s, i) => (
-          <span key={i} style={{ padding: "6px 12px", borderRadius: 999, background: "var(--bg-odds, rgba(238,244,255,.08))", fontSize: 13, fontWeight: 800 }}>
+          <span key={i} style={{ padding: "6px 12px", borderRadius: 999, background: "var(--bg-odds, rgba(255,246,216,.08))", fontSize: 13, fontWeight: 800 }}>
             Dart {i + 1}: {s}
           </span>
         ))}
@@ -1805,7 +1805,7 @@ function ConnectFour({ running, onFinish, stake }: SkillGameProps) {
                   style={{
                     aspectRatio: "1",
                     borderRadius: "50%",
-                    background: v === 1 ? "#e5322d" : v === 2 ? "#f2c230" : "var(--bg-odds, rgba(238,244,255,.08))",
+                    background: v === 1 ? "#e5322d" : v === 2 ? "#f2c230" : "var(--bg-odds, rgba(255,246,216,.08))",
                     border: "1px solid var(--border-soft, var(--color-line-soft))",
                   }}
                 />
@@ -1888,7 +1888,7 @@ function RocketShooter({ running, onFinish, stake }: SkillGameProps) {
   return (
     <div>
       <ScoreHud score={score} timeLeft={over ? 0 : timeLeft} label="Goals" />
-      <div style={{ position: "relative", height: 260, borderRadius: 12, overflow: "hidden", background: "linear-gradient(180deg, #0a1626, #14213d)", border: "1px solid var(--border-soft, var(--color-line-soft))" }}>
+      <div style={{ position: "relative", height: 260, borderRadius: 12, overflow: "hidden", background: "linear-gradient(180deg, #0a1626, #141828)", border: "1px solid var(--border-soft, var(--color-line-soft))" }}>
         {targets.map((t) => (
           <button
             key={t.id}

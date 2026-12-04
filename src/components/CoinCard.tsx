@@ -7,7 +7,7 @@ export default function CoinCard({ coins }: { coins: number }) {
         style={{
           fontSize: 34,
           fontWeight: 800,
-          color: "var(--accent-text, var(--accent, #2563EB))",
+          color: "var(--accent-text, var(--accent, #F2C230))",
           fontVariantNumeric: "tabular-nums",
           marginTop: 4,
           lineHeight: 1.1,

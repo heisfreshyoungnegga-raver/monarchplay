@@ -13,10 +13,9 @@ const TABS_RIGHT = [
 ];
 
 /**
- * Mobile-first bottom tab bar — APEX LOOK: ApexBet's floating circular
- * action button, as a raised gold Play button in the centre of the bar.
- * Bar itself is the header surface; the active tab is the accent colour
- * (ApexBet's active nav is blue), not gold. Desktop uses the top header.
+ * Mobile-first bottom tab bar — ROYALE GOLD: a raised gold Play button
+ * in the centre of the bar. Bar itself is the header surface; the
+ * active tab is gold. Desktop uses the top header.
  */
 export default function Dock() {
   const pathname = usePathname();

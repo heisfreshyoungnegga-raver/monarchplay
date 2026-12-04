@@ -141,7 +141,7 @@ export default function TriviaRoom({ minStake }: RoomProps) {
           minHeight: 280,
           borderRadius: 14,
           border: "1px solid var(--border-soft, var(--color-line-soft))",
-          background: "linear-gradient(180deg, var(--bg-odds, rgba(238,244,255,.04)), var(--bg-card-2, rgba(238,244,255,.01)))",
+          background: "linear-gradient(180deg, var(--bg-odds, rgba(255,246,216,.04)), var(--bg-card-2, rgba(255,246,216,.01)))",
           padding: 16,
         }}
       >
@@ -160,8 +160,8 @@ export default function TriviaRoom({ minStake }: RoomProps) {
               </span>
               <span style={{ color: timeLeft <= 5 ? "var(--lose, var(--color-lose))" : "var(--text, var(--color-ice))" }}>{timeLeft}s</span>
             </div>
-            <div style={{ height: 6, borderRadius: 999, background: "var(--border-soft, rgba(238,244,255,.1))", marginTop: 8, overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${(timeLeft / PER_QUESTION_SECONDS) * 100}%`, background: "var(--accent, #2563EB)", transition: "width 1s linear" }} />
+            <div style={{ height: 6, borderRadius: 999, background: "var(--border-soft, rgba(255,246,216,.1))", marginTop: 8, overflow: "hidden" }}>
+              <div style={{ height: "100%", width: `${(timeLeft / PER_QUESTION_SECONDS) * 100}%`, background: "var(--accent, #F2C230)", transition: "width 1s linear" }} />
             </div>
             <h2 style={{ fontSize: 19, lineHeight: 1.45, margin: "18px 0 14px" }}>{q.question}</h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -177,15 +177,15 @@ export default function TriviaRoom({ minStake }: RoomProps) {
                     textAlign: "left",
                     padding: "12px 14px",
                     borderRadius: 12,
-                    border: `1px solid ${selected === opt ? "var(--accent, #2563EB)" : "var(--border-soft, var(--color-line-soft))"}`,
-                    background: selected === opt ? "var(--accent-soft, rgba(59,130,246,.18))" : "var(--bg-odds, rgba(238,244,255,.04))",
+                    border: `1px solid ${selected === opt ? "var(--accent, #F2C230)" : "var(--border-soft, var(--color-line-soft))"}`,
+                    background: selected === opt ? "var(--accent-soft, rgba(242,194,48,.18))" : "var(--bg-odds, rgba(255,246,216,.04))",
                     color: "var(--text, var(--color-ice))",
                     fontSize: 15,
                     fontWeight: 600,
                     cursor: "pointer",
                   }}
                 >
-                  <span style={{ fontWeight: 800, color: "var(--accent-text, var(--accent, #2563EB))", marginRight: 8 }}>{String.fromCharCode(65 + i)}.</span>
+                  <span style={{ fontWeight: 800, color: "var(--accent-text, var(--accent, #F2C230))", marginRight: 8 }}>{String.fromCharCode(65 + i)}.</span>
                   {opt}
                 </button>
               ))}

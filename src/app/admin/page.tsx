@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { fetchMatches, type SportsMatch } from "@/components/sports/api";
 
 interface Attention { withdrawals: { pending: number; held: number; awaitingOwner: number; actionable: number }; kycPending: number; openTickets: number; fraud: { userId: string; name: string; payouts: number; deposits: number; ratio: number; level: string }[] }
 interface Withdrawal { id: string; userId: string; amount: number; currency: string; method: string; status: string; createdAt: string; user: { name: string; email: string } }
@@ -8,7 +9,7 @@ interface Player { id: string; name: string; email: string; cashBalance: number;
 interface Ticket { id: string; subject: string; status: string; createdAt: string; messages: { id: string; body: string; sender: string }[] }
 interface Kyc { id: string; userId: string; documentType: string; status: string; createdAt: string; user: { name: string; email: string } }
 
-type Tab = "attention" | "withdrawals" | "players" | "tickets" | "kyc" | "codes" | "commission";
+type Tab = "attention" | "withdrawals" | "players" | "tickets" | "kyc" | "codes" | "commission" | "matches";
 
 const TAB_LABELS: Record<Tab, string> = {
   attention: "Attention",
@@ -18,10 +19,11 @@ const TAB_LABELS: Record<Tab, string> = {
   kyc: "KYC",
   codes: "Codes",
   commission: "Commission",
+  matches: "Matches",
 };
 
 /**
- * Admin — ApexBet look: stat strip as equal cells with hairline dividers
+ * Admin — Royale Gold look: stat strip as equal cells with hairline dividers
  * (featured-card style), underline tabs, tables keep `.mp-table` with
  * 11px caps header labels. All logic unchanged.
  */
@@ -37,6 +39,10 @@ export default function AdminPage() {
   const [msg, setMsg] = useState("");
   const [q, setQ] = useState("");
   const [reply, setReply] = useState("");
+  const [matches, setMatches] = useState<SportsMatch[]>([]);
+  const [matchesLoaded, setMatchesLoaded] = useState(false);
+  const [matchMsg, setMatchMsg] = useState("");
+  const [oddsDraft, setOddsDraft] = useState<Record<string, { home: string; draw: string; away: string }>>({});
 
   useEffect(() => {
     fetch("/api/admin/attention").then((r) => r.json()).then(setAttention).catch(() => {});
@@ -49,7 +55,36 @@ export default function AdminPage() {
     if (tab === "kyc") fetch("/api/admin/kyc").then((r) => r.json()).then((d) => setKyc(d.kyc ?? []));
     if (tab === "codes") fetch("/api/admin/codes").then((r) => r.json()).then((d) => setCodes(d.codes ?? []));
     if (tab === "commission") fetch("/api/admin/commission").then((r) => r.json()).then(setCommission);
+    if (tab === "matches") {
+      Promise.all([fetchMatches("upcoming"), fetchMatches("live")]).then(([u, l]) => {
+        setMatches([...l, ...u]);
+        setMatchesLoaded(true);
+      }).catch(() => setMatchesLoaded(true));
+    }
   }, [tab]);
+
+  /** Match controls — POST /api/admin/matches/:id (backend contract, see
+   * DESIGN.md). Until that route is live the call 404s and the admin
+   * gets an honest message instead of a silent failure. */
+  async function matchAction(id: string, action: "feature" | "unfeature" | "hide" | "kill" | "odds", odds?: { home: number; draw: number; away: number }) {
+    setMatchMsg("");
+    try {
+      const res = await fetch(`/api/admin/matches/${encodeURIComponent(id)}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, odds }),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) { setMatchMsg("Match controls are not live yet — the sportsbook backend update brings them."); return; }
+      setMatchMsg(d.message ?? (action === "odds" ? "Odds saved." : `Match ${action}d.`));
+      if (action === "feature" || action === "unfeature") {
+        setMatches((ms) => ms.map((m) => (m.id === id ? { ...m, featured: action === "feature" } : m)));
+      }
+      if (action === "hide" || action === "kill") setMatches((ms) => ms.filter((m) => m.id !== id));
+      if (odds) setMatches((ms) => ms.map((m) => (m.id === id ? { ...m, odds } : m)));
+    } catch {
+      setMatchMsg("Could not reach the server. Try again.");
+    }
+  }
 
   async function reviewWithdrawal(id: string, action: "approve" | "reject") {
     const reason = action === "reject" ? prompt("Rejection reason (shown to the player):") : null;
@@ -97,7 +132,7 @@ export default function AdminPage() {
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 4 }}>
         <span
           aria-hidden="true"
-          style={{ flex: "none", width: 40, height: 40, borderRadius: 8, background: "var(--accent-soft, rgba(59,130,246,.14))", color: "var(--accent-text, var(--accent, #2563EB))", display: "grid", placeItems: "center" }}
+          style={{ flex: "none", width: 40, height: 40, borderRadius: 8, background: "var(--accent-soft, rgba(242,194,48,.14))", color: "var(--accent-text, var(--accent, #F2C230))", display: "grid", placeItems: "center" }}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 15l-4-4 1.41-1.41L10 13.17l6.59-6.59L18 8l-8 8z" />
@@ -159,9 +194,9 @@ export default function AdminPage() {
                 minHeight: 44,
                 padding: "10px 14px",
                 border: 0,
-                borderBottom: `2px solid ${active ? "var(--accent, #2563EB)" : "transparent"}`,
+                borderBottom: `2px solid ${active ? "var(--accent, #F2C230)" : "transparent"}`,
                 background: "transparent",
-                color: active ? "var(--accent-text, var(--accent, #2563EB))" : "var(--text-2, var(--color-muted))",
+                color: active ? "var(--accent-text, var(--accent, #F2C230))" : "var(--text-2, var(--color-muted))",
                 font: "inherit",
                 fontWeight: 800,
                 fontSize: 14,
@@ -246,6 +281,68 @@ export default function AdminPage() {
               {codes.length === 0 && <p style={{ padding: 16, color: "var(--text-2, var(--color-muted))" }}>No codes yet.</p>}
             </div>
           </div>
+        </div>
+      )}
+
+      {tab === "matches" && (
+        <div>
+          <p style={{ margin: "0 0 12px", color: "var(--text-2)", fontSize: 14 }}>
+            Live + upcoming matches from the feed. Feature a match for the homepage carousel, hide it from the lists, kill it, or adjust its 1X2 odds.
+          </p>
+          {matchMsg && <p role="status" style={{ color: "var(--color-gold-2)", fontSize: 14 }}>{matchMsg}</p>}
+          {!matchesLoaded ? (
+            <p style={{ color: "var(--text-2)" }}>Loading matches…</p>
+          ) : matches.length === 0 ? (
+            <div className="card apx-card" style={{ padding: 18 }}>
+              <p style={{ margin: 0, color: "var(--text-2)" }}>No matches in the feed right now.</p>
+            </div>
+          ) : (
+            <div className="card apx-card" style={{ padding: 4 }}>
+              <div className="mp-table-wrap">
+                <table className="mp-table">
+                  <thead><tr><th>Match</th><th>Kickoff</th><th>1</th><th>X</th><th>2</th><th></th></tr></thead>
+                  <tbody>
+                    {matches.map((m) => {
+                      const draft = oddsDraft[m.id] ?? { home: String(m.odds.home), draw: String(m.odds.draw), away: String(m.odds.away) };
+                      return (
+                        <tr key={m.id}>
+                          <td>
+                            <strong>{m.home} vs {m.away}</strong>
+                            <br /><span style={{ color: "var(--text-2)", fontSize: 12 }}>{m.league}{m.status === "live" ? " · LIVE" : ""}{m.featured ? " · Featured" : ""}</span>
+                          </td>
+                          <td>{new Date(m.kickoff).toLocaleString("en-GH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
+                          {(["home", "draw", "away"] as const).map((k) => (
+                            <td key={k}>
+                              <input
+                                className="field apx-field"
+                                style={{ width: 64, padding: "6px 8px", minHeight: 40 }}
+                                inputMode="decimal"
+                                value={draft[k]}
+                                onChange={(e) => setOddsDraft((d) => ({ ...d, [m.id]: { ...draft, [k]: e.target.value.replace(/[^0-9.]/g, "") } }))}
+                                aria-label={`${k} odd for ${m.home} vs ${m.away}`}
+                              />
+                            </td>
+                          ))}
+                          <td style={{ whiteSpace: "nowrap" }}>
+                            <button className="btn-ghost" style={{ padding: "6px 10px", minHeight: 44 }} onClick={() => {
+                              const odds = { home: Number(draft.home), draw: Number(draft.draw), away: Number(draft.away) };
+                              if (!odds.home || !odds.draw || !odds.away) { setMatchMsg("Odds must all be numbers above 1."); return; }
+                              void matchAction(m.id, "odds", odds);
+                            }}>Save odds</button>{" "}
+                            <button className="btn-ghost" style={{ padding: "6px 10px", minHeight: 44 }} onClick={() => void matchAction(m.id, m.featured ? "unfeature" : "feature")}>
+                              {m.featured ? "Unfeature" : "Feature"}
+                            </button>{" "}
+                            <button className="btn-ghost" style={{ padding: "6px 10px", minHeight: 44 }} onClick={() => void matchAction(m.id, "hide")}>Hide</button>{" "}
+                            <button className="btn-ghost" style={{ padding: "6px 10px", minHeight: 44, color: "var(--color-lose)" }} onClick={() => void matchAction(m.id, "kill")}>Kill</button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

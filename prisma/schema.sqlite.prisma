@@ -150,6 +150,10 @@ model User {
   riskRulesCreated   RiskRule[]         @relation("RiskRuleCreator")
   brandsCreated      Brand[]            @relation("BrandCreator")
   birthdayBonusGrants BirthdayBonusGrant[]
+  // Sportsbook (Dec 2026, Prince order 2026-12-04): bets this player
+  // placed on football matches + booking codes they created.
+  sportBets    SportBet[]
+  bookingCodes BookingCode[]
 }
 
 model ReferralCode {
@@ -1351,4 +1355,105 @@ model Brand {
   createdAt     DateTime @default(now())
 
   @@index([active, createdAt])
+}
+
+// Sportsbook (Dec 2026, Prince order 2026-12-04): football betting on
+// MonarchPlay's OWN ESPN feed. A SportMatch is a SNAPSHOT of a feed
+// match at bet time (teams, league, kickoff, odds) — the feed is the
+// live source, the row is the frozen record a bet settles against.
+// Rows are only ever created from real ESPN events (feed id espn-<id>);
+// no fictional fixtures, ever. Winnings reach the cash balance ONLY
+// through the settle path (src/lib/sports-settle.ts), never by direct
+// balance writes. Cash only — coins never touch the sportsbook.
+model SportMatch {
+  id          String   @id // "espn-<event id>" — the same id the feed serves
+  league      String
+  homeTeam    String
+  awayTeam    String
+  kickoffAt   DateTime
+  status      String   @default("UPCOMING") // UPCOMING | LIVE | COMPLETED | CANCELLED
+  scoreHome   Int?
+  scoreAway   Int?
+  homeOdd     Float 
+  drawOdd     Float 
+  awayOdd     Float 
+  bookmaker   String   @default("ESPN")
+  // Owner controls (match management): featured on the homepage,
+  // hidden from the lists, killed (no new bets).
+  featured    Boolean  @default(false)
+  hidden      Boolean  @default(false)
+  killed      Boolean  @default(false)
+  // Owner odds override: when set, bets take THESE odds, not the feed's.
+  overrideHomeOdd Float?
+  overrideDrawOdd Float?
+  overrideAwayOdd Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  legs SportBetLeg[]
+
+  @@index([status, kickoffAt])
+  @@index([featured, kickoffAt])
+}
+
+model SportBet {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type         String   // "single" | "multiple" | "system"
+  // System bets only: pick k of n legs; a bet wins when >= k legs win.
+  // The stake is split evenly across the C(n,k) combinations; the
+  // payout is the stake share x the winning combinations' odds products.
+  systemK      Int?
+  stake        Float 
+  totalOdds    Float 
+  potentialWin Float 
+  status       String   @default("open") // open | won | lost | void | cashed-out
+  payout       Float? // credited winnings when won (null until settled)
+  bookingCode  String?  // code this bet was placed from, if any
+  fiatCurrency String   @default("GHS")
+  settledAt    DateTime?
+  createdAt    DateTime @default(now())
+
+  legs SportBetLeg[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model SportBetLeg {
+  id        String     @id @default(cuid())
+  betId     String
+  bet       SportBet   @relation(fields: [betId], references: [id], onDelete: Cascade)
+  matchId   String
+  match     SportMatch @relation(fields: [matchId], references: [id])
+  selection String     // "home" | "draw" | "away"
+  odd       Float    // odd frozen at placement
+  status    String     @default("open") // open | won | lost | void
+  scoreHome Int?
+  scoreAway Int?
+  createdAt DateTime   @default(now())
+
+  @@index([betId])
+  @@index([matchId])
+}
+
+// Booking codes: a frozen slip anyone can load. Generate one from a
+// slip (legs + optional stake/type), share the code, load it back to
+// rebuild the identical slip. One code per slip; loading never moves
+// money — placing from a loaded slip is a normal bet placement.
+model BookingCode {
+  code      String   @id // "MP-XXXXXX" (6 chars, A-Z0-9, no look-alikes)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  // Frozen slip JSON: [{ matchId, league, homeTeam, awayTeam,
+  // kickoffAt, selection, odd }]
+  legs      Json
+  stake     Float? // suggested stake, if the creator set one
+  type      String   @default("multiple") // single | multiple | system
+  systemK   Int?
+  usedCount Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }

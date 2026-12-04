@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import WalletCard from "@/components/WalletCard";
 import CoinCard from "@/components/CoinCard";
 
@@ -11,7 +12,7 @@ const MOMO = ["MTN", "Telecel", "AirtelTigo"] as const;
 const AMOUNTS = [10, 20, 50, 100];
 
 /**
- * Wallet — ApexBet look: section cards. Cash card (big gold balance,
+ * Wallet — Royale Gold look: section cards. Cash card (big gold balance,
  * tabular-nums, Stake/Winnings split bar), Coins card, one cashier card
  * with segmented Deposit/Withdraw tabs (MoMo network pills, amount chips
  * as four equal odds-style buttons, exact total before confirm), and the
@@ -94,7 +95,7 @@ export default function WalletPage() {
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <span
           aria-hidden="true"
-          style={{ flex: "none", width: 40, height: 40, borderRadius: 8, background: "var(--accent-soft, rgba(59,130,246,.14))", color: "var(--accent-text, var(--accent, #2563EB))", display: "grid", placeItems: "center" }}
+          style={{ flex: "none", width: 40, height: 40, borderRadius: 8, background: "var(--accent-soft, rgba(242,194,48,.14))", color: "var(--accent-text, var(--accent, #F2C230))", display: "grid", placeItems: "center" }}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M21 7H3a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1zm-4 7H7v-2h10v2z" />
@@ -140,8 +141,8 @@ export default function WalletPage() {
                         minHeight: 44,
                         borderRadius: 999,
                         border: "1px solid var(--border, var(--color-line-gold))",
-                        background: active ? "var(--accent, #2563EB)" : "transparent",
-                        color: active ? "#fff" : "var(--text-2, var(--color-muted))",
+                        background: active ? "var(--accent, #F2C230)" : "transparent",
+                        color: active ? "#231600" : "var(--text-2, var(--color-muted))",
                         fontWeight: 800,
                         cursor: "pointer",
                       }}
@@ -171,7 +172,7 @@ export default function WalletPage() {
                       minHeight: 48,
                       borderRadius: 8,
                       background: "var(--bg-odds, var(--color-steel-2))",
-                      border: `1px solid ${active ? "var(--accent, #2563EB)" : "var(--border-soft, var(--color-line-soft))"}`,
+                      border: `1px solid ${active ? "var(--accent, #F2C230)" : "var(--border-soft, var(--color-line-soft))"}`,
                       cursor: "pointer",
                       display: "flex",
                       flexDirection: "column",
@@ -184,7 +185,7 @@ export default function WalletPage() {
                     <span style={{ fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--text-3, var(--color-muted-2))" }}>
                       Deposit
                     </span>
-                    <span style={{ fontSize: 15, fontWeight: 800, color: "var(--amber, var(--gold, #D97706))", fontVariantNumeric: "tabular-nums" }}>
+                    <span style={{ fontSize: 15, fontWeight: 800, color: "var(--amber, var(--gold, #F2C230))", fontVariantNumeric: "tabular-nums" }}>
                       GH₵ {a}
                     </span>
                   </button>
@@ -239,11 +240,15 @@ export default function WalletPage() {
       </section>
 
       {/* Ledger — hairline list rows */}
-      <section className="card apx-card" style={{ padding: 20 }}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <Link href="/my-bets" className="btn-glass" style={{ textDecoration: "none" }}>My Bets →</Link>
+        <Link href="/my-matches" className="btn-glass" style={{ textDecoration: "none" }}>My Matches →</Link>
+      </div>
+      <section className="card apx-card" style={{ padding: 20 }} id="history">
         <div className="apx-section-head" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
           <span
             aria-hidden="true"
-            style={{ flex: "none", width: 32, height: 32, borderRadius: 8, background: "var(--accent-soft, rgba(59,130,246,.14))", color: "var(--accent-text, var(--accent, #2563EB))", display: "grid", placeItems: "center" }}
+            style={{ flex: "none", width: 32, height: 32, borderRadius: 8, background: "var(--accent-soft, rgba(242,194,48,.14))", color: "var(--accent-text, var(--accent, #F2C230))", display: "grid", placeItems: "center" }}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M4 6h16v2H4V6zm0 5h16v2H4v-2zm0 5h10v2H4v-2z" />

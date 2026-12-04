@@ -165,7 +165,7 @@ export default function ChanceRoom({ game, minStake }: RoomProps) {
           minHeight: 240,
           borderRadius: 14,
           border: "1px solid var(--border-soft, var(--color-line-soft))",
-          background: "linear-gradient(180deg, var(--bg-odds, rgba(238,244,255,.04)), var(--bg-card-2, rgba(238,244,255,.01)))",
+          background: "linear-gradient(180deg, var(--bg-odds, rgba(255,246,216,.04)), var(--bg-card-2, rgba(255,246,216,.01)))",
           padding: 16,
         }}
       >
@@ -587,10 +587,10 @@ function PickABoxStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
                 background: show
                   ? isGold
                     ? "rgba(242,194,48,.25)"
-                    : "var(--bg-card-2, rgba(238,244,255,.03))"
+                    : "var(--bg-card-2, rgba(255,246,216,.03))"
                   : isPicked
                     ? "rgba(242,194,48,.14)"
-                    : "var(--bg-odds, rgba(238,244,255,.04))",
+                    : "var(--bg-odds, rgba(255,246,216,.04))",
                 color: "var(--text, var(--color-ice))",
                 fontSize: 26,
                 cursor: "pointer",
@@ -754,7 +754,7 @@ function WheelStage({ outcome, playing, animKey }: StageProps) {
               borderRadius: 999,
               fontSize: 12,
               fontWeight: 800,
-              background: outcome && revealed && i === segIdx ? "rgba(242,194,48,.25)" : "var(--bg-odds, rgba(238,244,255,.05))",
+              background: outcome && revealed && i === segIdx ? "rgba(242,194,48,.25)" : "var(--bg-odds, rgba(255,246,216,.05))",
               border: `1px solid ${outcome && revealed && i === segIdx ? "var(--gold, var(--color-gold))" : "var(--border-soft, var(--color-line-soft))"}`,
             }}
           >
@@ -1221,7 +1221,7 @@ function PenaltyStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
       </div>
       <div style={{ position: "relative", height: 150, borderRadius: 12, border: "2px solid var(--text, var(--color-ice))", borderBottom: "none", background: "linear-gradient(180deg, rgba(62,217,126,.12), transparent)" }}>
         {SHOT_SPOTS.map((s, j) => (
-          <div key={j} style={{ position: "absolute", ...s.pos, width: 34, height: 34, borderRadius: "50%", border: "1px dashed rgba(238,244,255,.4)", display: "grid", placeItems: "center", fontSize: 13, fontWeight: 800 }}>
+          <div key={j} style={{ position: "absolute", ...s.pos, width: 34, height: 34, borderRadius: "50%", border: "1px dashed rgba(255,246,216,.4)", display: "grid", placeItems: "center", fontSize: 13, fontWeight: 800 }}>
             {chosen.includes(j) ? "●" : ""}
           </div>
         ))}
@@ -1241,7 +1241,7 @@ function PenaltyStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
                 borderRadius: 8,
                 fontSize: 12,
                 fontWeight: 800,
-                background: done ? (made ? "rgba(62,217,126,.2)" : "rgba(255,138,128,.15)") : "var(--bg-odds, rgba(238,244,255,.05))",
+                background: done ? (made ? "rgba(62,217,126,.2)" : "rgba(255,138,128,.15)") : "var(--bg-odds, rgba(255,246,216,.05))",
                 border: `1px solid ${done ? (made ? "var(--win, var(--color-win))" : "var(--lose, var(--color-lose))") : "var(--border-soft, var(--color-line-soft))"}`,
               }}
             >
@@ -1315,7 +1315,7 @@ function MinesStage({ bet, setBet, outcome, playing, animKey, play }: StageProps
                     ? "rgba(62,217,126,.25)"
                     : isSel
                       ? "rgba(242,194,48,.2)"
-                      : "var(--bg-odds, rgba(238,244,255,.05))",
+                      : "var(--bg-odds, rgba(255,246,216,.05))",
                 color: "var(--text, var(--color-ice))",
                 fontSize: 18,
                 fontWeight: 800,
@@ -1361,12 +1361,12 @@ function PlinkoStage({ outcome, playing, animKey }: StageProps) {
   return (
     <div>
       <StageHint>8 rows, 9 bins — the edges pay ×29. Press Play to drop the ball.</StageHint>
-      <div style={{ position: "relative", height: 170, borderRadius: 12, background: "var(--bg-card-2, rgba(238,244,255,.03))", border: "1px solid var(--border-soft, var(--color-line-soft))", overflow: "hidden" }}>
+      <div style={{ position: "relative", height: 170, borderRadius: 12, background: "var(--bg-card-2, rgba(255,246,216,.03))", border: "1px solid var(--border-soft, var(--color-line-soft))", overflow: "hidden" }}>
         {/* peg rows */}
         {[0, 1, 2, 3, 4, 5, 6, 7].map((row) => (
           <div key={row} style={{ position: "absolute", left: 0, right: 0, top: 14 + row * 16, display: "flex", justifyContent: "center", gap: 14 }}>
             {Array.from({ length: row + 3 }, (_, i) => (
-              <span key={i} style={{ width: 5, height: 5, borderRadius: "50%", background: "rgba(238,244,255,.35)" }} />
+              <span key={i} style={{ width: 5, height: 5, borderRadius: "50%", background: "rgba(255,246,216,.35)" }} />
             ))}
           </div>
         ))}
@@ -1410,7 +1410,7 @@ function PlinkoStage({ outcome, playing, animKey }: StageProps) {
               borderRadius: 6,
               fontSize: 11,
               fontWeight: 800,
-              background: outcome && revealed && i === bin ? "rgba(242,194,48,.3)" : "var(--bg-odds, rgba(238,244,255,.05))",
+              background: outcome && revealed && i === bin ? "rgba(242,194,48,.3)" : "var(--bg-odds, rgba(255,246,216,.05))",
               border: `1px solid ${outcome && revealed && i === bin ? "var(--gold, var(--color-gold))" : "var(--border-soft, var(--color-line-soft))"}`,
             }}
           >
@@ -1518,7 +1518,7 @@ function TowerStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
                     ? "rgba(62,217,126,.18)"
                     : isTarget
                       ? "rgba(242,194,48,.14)"
-                      : "var(--bg-odds, rgba(238,244,255,.04))",
+                      : "var(--bg-odds, rgba(255,246,216,.04))",
                 border: `1px solid ${isTarget ? "var(--gold, var(--color-gold))" : "var(--border-soft, var(--color-line-soft))"}`,
               }}
             >
@@ -1571,7 +1571,7 @@ STAGES["golden-catch"] = CatchStage;
 /* ---------------- gold-rush-derby ---------------- */
 
 const HORSES = ["Thunder", "Gold Dust", "Midnight", "Comet"];
-const HORSE_COLORS = ["#f2c230", "#3b82f6", "#e5322d", "#3ed97e"];
+const HORSE_COLORS = ["#f2c230", "#8a7cff", "#e5322d", "#3ed97e"];
 
 function DerbyStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
   const r = outcome?.result ?? {};
@@ -1598,7 +1598,7 @@ function DerbyStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
                 <span style={{ color: HORSE_COLORS[i] }}>🐎 {h}</span>
                 {isWinner && <span style={{ color: "var(--gold-2, var(--color-gold-2))" }}>WINNER</span>}
               </div>
-              <div style={{ height: 10, borderRadius: 999, background: "var(--bg-odds, rgba(238,244,255,.08))", overflow: "hidden" }}>
+              <div style={{ height: 10, borderRadius: 999, background: "var(--bg-odds, rgba(255,246,216,.08))", overflow: "hidden" }}>
                 <div
                   style={{
                     height: "100%",
@@ -1799,7 +1799,7 @@ function KenoStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
                 minHeight: 48,
                 borderRadius: 10,
                 border: `1px solid ${picked ? "var(--gold, var(--color-gold))" : "var(--border-soft, var(--color-line-soft))"}`,
-                background: isDrawn ? "rgba(62,217,126,.25)" : picked ? "rgba(242,194,48,.2)" : "var(--bg-odds, rgba(238,244,255,.04))",
+                background: isDrawn ? "rgba(62,217,126,.25)" : picked ? "rgba(242,194,48,.2)" : "var(--bg-odds, rgba(255,246,216,.04))",
                 color: "var(--text, var(--color-ice))",
                 fontSize: 16,
                 fontWeight: 800,

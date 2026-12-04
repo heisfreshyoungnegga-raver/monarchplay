@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Hero 3D centrepiece — a spinning gold coin ringed by sapphire particles.
+ * Hero 3D centrepiece — a spinning gold coin ringed by gold particles.
  * Presentation only: it never decides any game result. Lazy-loaded via
  * next/dynamic (ssr: false), pauses when off-screen, disposes on unmount,
  * and renders a single static frame when prefers-reduced-motion is set.
@@ -35,11 +35,11 @@ export default function HeroSlot3D() {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       mount.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xeef4ff, 0.7));
+      scene.add(new THREE.AmbientLight(0xfff6d8, 0.7));
       const key = new THREE.DirectionalLight(0xffd964, 2.2);
       key.position.set(3, 4, 5);
       scene.add(key);
-      const rim = new THREE.PointLight(0x3b82f6, 12, 20);
+      const rim = new THREE.PointLight(0xf2c230, 12, 20);
       rim.position.set(-3, -1, 2);
       scene.add(rim);
 
@@ -51,7 +51,7 @@ export default function HeroSlot3D() {
       scene.add(coin);
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(1.7, 0.05, 12, 80),
-        new THREE.MeshStandardMaterial({ color: 0x3b82f6, metalness: 0.6, roughness: 0.35 }),
+        new THREE.MeshStandardMaterial({ color: 0xf2c230, metalness: 0.6, roughness: 0.35 }),
       );
       ring.rotation.x = Math.PI / 2.6;
       scene.add(ring);

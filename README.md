@@ -30,8 +30,8 @@ npm run db:seed             # owner + demo admin + 45 trivia questions
 npm run dev                 # http://localhost:3000
 ```
 
-Demo accounts (seeded): owner `owner@monarchplay` / `owner123`,
-admin `admin@monarchplay` / `admin123` (10% commission, code `MP-DEMO1`).
+Demo accounts (seeded): owner `owner@monarchplay.com` / `owner123`,
+admin `admin@monarchplay.com` / `admin123` (10% commission, code `MP-DEMO1`).
 
 ## Local database (this VM has no Postgres)
 Same SQLite stand-in pattern as Royale Gold (dev only, never production):

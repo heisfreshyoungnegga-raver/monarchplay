@@ -66,11 +66,11 @@ const TRIVIA: { question: string; options: [string, string, string, string]; ans
 
 async function main() {
   const owner = await prisma.user.upsert({
-    where: { email: "owner@monarchplay" },
+    where: { email: "owner@monarchplay.com" },
     update: { name: "Monarch Owner", role: "owner", active: true, country: "GH", currency: "GHS" },
     create: {
       name: "Monarch Owner",
-      email: "owner@monarchplay",
+      email: "owner@monarchplay.com",
       passwordHash: await bcrypt.hash("owner123", 10),
       role: "owner",
       country: "GH",
@@ -80,11 +80,11 @@ async function main() {
   console.log("Owner:", owner.email);
 
   const admin = await prisma.user.upsert({
-    where: { email: "admin@monarchplay" },
+    where: { email: "admin@monarchplay.com" },
     update: { name: "Monarch Admin", role: "admin", commissionPct: 10, active: true, country: "GH", currency: "GHS" },
     create: {
       name: "Monarch Admin",
-      email: "admin@monarchplay",
+      email: "admin@monarchplay.com",
       passwordHash: await bcrypt.hash("admin123", 10),
       role: "admin",
       commissionPct: 10,

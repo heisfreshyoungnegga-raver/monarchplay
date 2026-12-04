@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { fetchMatches, type SportsMatch } from "@/components/sports/api";
 
 interface Stats { deposits: number; paidOut: number; gamePayouts: number; ggrCash: number; netPosition: number; users: number; activeUsers: number; deltas?: { deposits: number; paidOut: number } }
 interface AdminRow { id: string; name: string; email: string; commissionPct: number | null; active: boolean; downlineCount: number }
 interface GameRow { slug: string; name: string; maxMultiplier: number; visible: boolean; killed: boolean; winChancePct: number | null; playGated: boolean }
 
-type Tab = "dashboard" | "games" | "admins" | "dials" | "analytics";
+type Tab = "dashboard" | "games" | "admins" | "dials" | "analytics" | "sports";
 
 const TAB_LABELS: Record<Tab, string> = {
   dashboard: "Dashboard",
@@ -14,10 +16,11 @@ const TAB_LABELS: Record<Tab, string> = {
   admins: "Admins",
   dials: "Dials",
   analytics: "Analytics",
+  sports: "Sports",
 };
 
 /**
- * Owner — ApexBet look: stat strip as equal cells with hairline dividers
+ * Owner — Royale Gold look: stat strip as equal cells with hairline dividers
  * (featured-card style), underline tabs, tables keep `.mp-table` with
  * 11px caps header labels. All logic unchanged.
  */
@@ -32,6 +35,9 @@ export default function OwnerPage() {
   const [fixedDep, setFixedDep] = useState("");
   const [kill, setKill] = useState(false);
   const [maintenance, setMaintenance] = useState(false);
+  const [liveMatches, setLiveMatches] = useState<SportsMatch[]>([]);
+  const [upcomingMatches, setUpcomingMatches] = useState<SportsMatch[]>([]);
+  const [sportsLoaded, setSportsLoaded] = useState(false);
 
   useEffect(() => {
     fetch("/api/owner/dashboard-stats").then((r) => r.json()).then(setStats).catch(() => {});
@@ -41,6 +47,13 @@ export default function OwnerPage() {
   useEffect(() => {
     if (tab === "games") fetch("/api/owner/games").then((r) => r.json()).then((d) => setGames(d.games ?? []));
     if (tab === "admins") fetch("/api/owner/admins").then((r) => r.json()).then((d) => setAdmins(d.admins ?? []));
+    if (tab === "sports") {
+      Promise.all([fetchMatches("live"), fetchMatches("upcoming")]).then(([l, u]) => {
+        setLiveMatches(l);
+        setUpcomingMatches(u);
+        setSportsLoaded(true);
+      }).catch(() => setSportsLoaded(true));
+    }
   }, [tab]);
 
   async function createAdmin() {
@@ -86,7 +99,7 @@ export default function OwnerPage() {
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 4 }}>
         <span
           aria-hidden="true"
-          style={{ flex: "none", width: 40, height: 40, borderRadius: 8, background: "var(--accent-soft, rgba(59,130,246,.14))", color: "var(--accent-text, var(--accent, #2563EB))", display: "grid", placeItems: "center" }}
+          style={{ flex: "none", width: 40, height: 40, borderRadius: 8, background: "var(--accent-soft, rgba(242,194,48,.14))", color: "var(--accent-text, var(--accent, #F2C230))", display: "grid", placeItems: "center" }}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-1.8 10.2a1 1 0 0 1-1 .8H5.8a1 1 0 0 1-1-.8L3 8zm3.2 9h11.6l.5-3.2-3.4-2.6L12 15l-2.9-3.8-3.4 2.6.5 3.2z" />
@@ -142,9 +155,9 @@ export default function OwnerPage() {
                 minHeight: 44,
                 padding: "10px 14px",
                 border: 0,
-                borderBottom: `2px solid ${active ? "var(--accent, #2563EB)" : "transparent"}`,
+                borderBottom: `2px solid ${active ? "var(--accent, #F2C230)" : "transparent"}`,
                 background: "transparent",
-                color: active ? "var(--accent-text, var(--accent, #2563EB))" : "var(--text-2, var(--color-muted))",
+                color: active ? "var(--accent-text, var(--accent, #F2C230))" : "var(--text-2, var(--color-muted))",
                 font: "inherit",
                 fontWeight: 800,
                 fontSize: 14,
@@ -223,6 +236,55 @@ export default function OwnerPage() {
             <label style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 12, minHeight: 44 }}><input type="checkbox" checked={maintenance} onChange={(e) => setMaintenance(e.target.checked)} /> Maintenance mode</label>
             <button className="btn-gold apx-btn-primary" onClick={() => void savePlatform()}>Save platform settings</button>
           </section>
+        </div>
+      )}
+
+      {tab === "sports" && (
+        <div style={{ display: "grid", gap: 16 }}>
+          <section className="card apx-card" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))" }}>
+            {[
+              { label: "Live now", value: sportsLoaded ? String(liveMatches.length) : "…" },
+              { label: "Upcoming", value: sportsLoaded ? String(upcomingMatches.length) : "…" },
+              { label: "Featured", value: sportsLoaded ? String(upcomingMatches.filter((m) => m.featured).length + liveMatches.filter((m) => m.featured).length) : "…" },
+            ].map((c, i) => (
+              <div key={c.label} style={{ padding: 14, borderLeft: i === 0 ? "none" : "1px solid var(--border-soft)", minWidth: 0 }}>
+                <div className="micro-label">{c.label}</div>
+                <strong style={{ fontSize: 20, fontVariantNumeric: "tabular-nums", display: "block", marginTop: 4 }}>{c.value}</strong>
+              </div>
+            ))}
+          </section>
+          <section className="card apx-card" style={{ padding: 18 }}>
+            <strong>Sportsbook oversight</strong>
+            <p style={{ margin: "8px 0 0", color: "var(--text-2)", fontSize: 14 }}>
+              Match + odds management lives in the Admin panel (Matches tab). Sports bet totals land here with the owner sports-bets endpoint — until then, the money picture is the 30-day strip above.
+            </p>
+            <Link href="/admin" className="btn-gold" style={{ textDecoration: "none", marginTop: 12 }}>Open Admin → Matches</Link>
+          </section>
+          {!sportsLoaded ? (
+            <p style={{ color: "var(--text-2)" }}>Loading matches…</p>
+          ) : liveMatches.length === 0 && upcomingMatches.length === 0 ? (
+            <div className="card apx-card" style={{ padding: 18 }}>
+              <p style={{ margin: 0, color: "var(--text-2)" }}>No matches in the feed right now.</p>
+            </div>
+          ) : (
+            <div className="card apx-card" style={{ padding: 4 }}>
+              <div className="mp-table-wrap">
+                <table className="mp-table">
+                  <thead><tr><th>Match</th><th>Kickoff</th><th>Status</th><th>1</th><th>X</th><th>2</th></tr></thead>
+                  <tbody>
+                    {[...liveMatches, ...upcomingMatches].slice(0, 30).map((m) => (
+                      <tr key={m.id}>
+                        <td><strong>{m.home} vs {m.away}</strong><br /><span style={{ color: "var(--text-2)", fontSize: 12 }}>{m.league}{m.featured ? " · Featured" : ""}</span></td>
+                        <td>{new Date(m.kickoff).toLocaleString("en-GH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</td>
+                        <td>{m.status === "live" ? <span className="mp-pill mp-pill-live">Live{m.minute ? ` ${m.minute}` : ""}</span> : "Upcoming"}</td>
+                        <td>{m.odds.home.toFixed(2)}</td><td>{m.odds.draw.toFixed(2)}</td><td>{m.odds.away.toFixed(2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

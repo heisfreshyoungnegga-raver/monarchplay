@@ -38,7 +38,7 @@ function parseMin(min: string | undefined, currency: Currency): number {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
-/** Playable game arena: ApexBet header row (icon chip + name + badge +
+/** Playable game arena: Royale Gold header row (icon chip + name + badge +
  * RTP/min meta), the room in a section card — felt tint ONLY for
  * table/live rooms — provably-fair strip for crash games, and the last
  * 10 rounds below. Every outcome comes from the server — nothing on
@@ -56,7 +56,7 @@ export default async function GameRoomPage({ params }: { params: Promise<{ slug:
 
   return (
     <div style={{ maxWidth: 760, margin: "0 auto", padding: "24px 20px 120px" }}>
-      <Link href="/games" style={{ color: "var(--accent-text, var(--accent, #2563EB))", fontWeight: 700, textDecoration: "none" }}>← Back to lobby</Link>
+      <Link href="/games" style={{ color: "var(--accent-text, var(--accent, #F2C230))", fontWeight: 700, textDecoration: "none" }}>← Back to lobby</Link>
 
       {/* Header row: icon chip + name + badge + meta */}
       <div style={{ display: "flex", gap: 14, alignItems: "flex-start", marginTop: 14 }}>
@@ -67,8 +67,8 @@ export default async function GameRoomPage({ params }: { params: Promise<{ slug:
             width: 44,
             height: 44,
             borderRadius: 8,
-            background: "var(--accent-soft, rgba(59,130,246,.14))",
-            color: "var(--accent-text, var(--accent, #2563EB))",
+            background: "var(--accent-soft, rgba(242,194,48,.14))",
+            color: "var(--accent-text, var(--accent, #F2C230))",
             display: "grid",
             placeItems: "center",
           }}
@@ -85,7 +85,7 @@ export default async function GameRoomPage({ params }: { params: Promise<{ slug:
             <span
               style={{
                 flex: "none",
-                background: "var(--bg-odds, rgba(238,244,255,.04))",
+                background: "var(--bg-odds, rgba(255,246,216,.04))",
                 border: "1px solid var(--border-soft, var(--color-line-soft))",
                 borderRadius: 999,
                 padding: "4px 10px",
@@ -123,9 +123,7 @@ export default async function GameRoomPage({ params }: { params: Promise<{ slug:
         <div className="card apx-card" style={{ marginTop: 14, padding: 18 }}>
           <div className="micro-label" style={{ marginBottom: 8 }}>Provably fair</div>
           <p style={{ margin: 0, fontSize: 14, color: "var(--text-2, var(--color-muted))", lineHeight: 1.6 }}>
-            Every Crash round is committed by HMAC-SHA256 before takeoff: the round hash, client seed and nonce are shown
-            in the room above, and the server seed is revealed only after the round finishes — so the crash point can be
-            recomputed and checked. The client never draws its own point.
+            Every round is committed by HMAC-SHA256 before takeoff — hash, client seed and nonce are in the room above, and the server seed is revealed after the round. The client never draws its own point.
           </p>
         </div>
       )}

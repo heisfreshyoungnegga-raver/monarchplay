@@ -1,93 +1,46 @@
 "use client";
 
 import Link from "next/link";
-import { TILE_GAMES } from "@/lib/tiles";
+import dynamic from "next/dynamic";
 
 /**
- * Homepage hero — APEX LOOK: one wide rounded banner card (ApexBet's
- * 1040×165 carousel slot), not the old split layout and not Royale Gold's
- * banner. Dark in both themes: navy gradient + the aviator SVG art at the
- * right, gold radial glow. Left: eyebrow pill, headline, gold subline,
- * real stat chips (MAX PAYOUT ×5,000 = mines top prize; RTP UP TO 99.0% =
- * plinko — both from tile data), dual CTA, the still-blank offer pill,
- * and a big glowing "×5,000" at the right like ApexBet's "18.75x".
- * No fanned deck, no 3D coin — ApexBet's hero is a flat banner.
+ * Homepage hero — ROYALE GOLD: split layout, not a banner card.
+ * Left: eyebrow pill, big Anton headline (clamp 44–84px, ≤2 lines on
+ * phone), one-line sub, stat chips from real tile data (MAX PAYOUT
+ * ×5,000 = mines top prize; RTP UP TO 99.0% = plinko), ONE gold CTA,
+ * the still-blank offer pill. Right: the 3D gold coin, lazy-loaded,
+ * never blocking the headline; static on reduced-motion / phones.
  */
+const HeroSlot3D = dynamic(() => import("./three/HeroSlot3D"), { ssr: false });
+
 export default function Hero() {
-  const aviator = TILE_GAMES.find((g) => g.slug === "aviator-gold");
   return (
-    <section className="apx-wrap" style={{ paddingTop: 16 }}>
-      <div
-        style={{
-          position: "relative",
-          overflow: "hidden",
-          borderRadius: 16,
-          minHeight: 200,
-          background:
-            "radial-gradient(90% 120% at 85% 0%, #123a5c 0%, #0e1a2e 45%, #070d1a 100%)",
-          border: "1px solid rgba(242,194,48,.25)",
-          display: "flex",
-          alignItems: "center",
-        }}
-      >
-        {/* Banner art at the right, masked into the gradient */}
-        {aviator?.meta.cover && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={aviator.meta.cover}
-            alt=""
-            aria-hidden="true"
-            style={{
-              position: "absolute",
-              right: 0,
-              top: 0,
-              bottom: 0,
-              height: "100%",
-              width: "46%",
-              objectFit: "cover",
-              opacity: 0.85,
-              maskImage: "linear-gradient(90deg, transparent, #000 45%)",
-              WebkitMaskImage: "linear-gradient(90deg, transparent, #000 45%)",
-            }}
-          />
-        )}
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            right: "6%",
-            top: "18%",
-            width: 120,
-            height: 120,
-            borderRadius: "50%",
-            background: "radial-gradient(circle, rgba(242,194,48,.35), transparent 70%)",
-            filter: "blur(8px)",
-          }}
-        />
-        <div style={{ position: "relative", padding: "28px 24px", maxWidth: 560 }}>
+    <section className="rg-wrap" style={{ paddingTop: 28 }}>
+      <div className="hero-grid" style={{ display: "grid", gap: 8, alignItems: "center" }}>
+        <div style={{ maxWidth: 620 }}>
           <span
             style={{
               padding: "6px 12px",
               borderRadius: 999,
-              background: "rgba(59,130,246,.14)",
-              border: "1px solid rgba(59,130,246,.4)",
-              color: "#7fb0ff",
+              background: "rgba(242,194,48,.14)",
+              border: "1px solid rgba(242,194,48,.4)",
+              color: "#FFD964",
               fontSize: 12,
               fontWeight: 800,
               letterSpacing: "0.06em",
               textTransform: "uppercase",
             }}
           >
-            Ghana · GHS cash + coins
+            Ghana · GHS cash + coins · Sports + 46 games
           </span>
           <h1
             style={{
               fontFamily: "var(--font-display)",
-              fontSize: "clamp(34px, 6vw, 56px)",
-              lineHeight: 1,
-              margin: "14px 0 0",
+              fontSize: "clamp(44px, 7vw, 84px)",
+              lineHeight: 0.95,
+              margin: "16px 0 0",
               textTransform: "uppercase",
-              color: "#fff",
+              color: "#FFF6D8",
             }}
           >
             Play like{" "}
@@ -102,8 +55,8 @@ export default function Hero() {
               royalty
             </span>
           </h1>
-          <p style={{ margin: "10px 0 0", color: "rgba(238,244,255,.75)", fontSize: 15, lineHeight: 1.5 }}>
-            46 games. Cash in GH₵, coins for play. Mobile Money in and out — MTN, Telecel, AirtelTigo.
+          <p style={{ margin: "14px 0 0", color: "rgba(255,246,216,.70)", fontSize: 16, lineHeight: 1.5 }}>
+            46 games plus live sports betting. Mobile Money in and out.
           </p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 16 }}>
             <span className="apx-hero-chip">
@@ -113,12 +66,9 @@ export default function Hero() {
               RTP RATE <b>UP TO 99.0%</b>
             </span>
           </div>
-          <div style={{ display: "flex", gap: 10, marginTop: 18, flexWrap: "wrap" }}>
-            <Link href="/games" className="apx-btn-primary" style={{ textDecoration: "none" }}>
+          <div style={{ display: "flex", gap: 10, marginTop: 20, flexWrap: "wrap" }}>
+            <Link href="/games" className="btn-gold" style={{ textDecoration: "none" }}>
               Play Now
-            </Link>
-            <Link href="/games?filter=crash" className="apx-btn-secondary" style={{ textDecoration: "none", background: "rgba(238,244,255,.08)", color: "#EEF4FF", borderColor: "rgba(238,244,255,.25)" }}>
-              Crash games
             </Link>
           </div>
           <p
@@ -137,23 +87,8 @@ export default function Hero() {
             [OFFER — OWNER TO CONFIRM]
           </p>
         </div>
-        {/* Big glowing figure at the right — ApexBet's "18.75x" slot */}
-        <div
-          aria-hidden="true"
-          className="hidden md:block"
-          style={{
-            position: "absolute",
-            right: 28,
-            bottom: 20,
-            fontFamily: "var(--font-display)",
-            fontSize: 64,
-            fontWeight: 700,
-            color: "#fff",
-            textShadow: "0 0 32px rgba(242,194,48,.65)",
-            lineHeight: 1,
-          }}
-        >
-          ×5,000
+        <div aria-hidden="true" style={{ minHeight: 220 }}>
+          <HeroSlot3D />
         </div>
       </div>
     </section>

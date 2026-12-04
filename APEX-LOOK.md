@@ -1,3 +1,12 @@
+# SUPERSEDED — 2026-12-04: the ApexBet-look direction in this file is NO LONGER the target.
+# Prince refined the brief the same day: UI = the ACTUAL Royale Gold look
+# (midnight #070812 / gold #F2C230, Anton + Outfit, Royale Gold page structures
+# — see DESIGN.md), FEATURES = ApexBet's platform + sportsbook, rendered in
+# that Royale Gold UI. This file is kept as history only. Do NOT build from it:
+# no sapphire blue, no light theme, no Space Grotesk / DM Sans, no ApexBet
+# banner hero or landscape casino cards. The live site is Royale Gold's face
+# with ApexBet's features — not ApexBet's face.
+
 # MonarchPlay — APEX LOOK (ApexBet visual reference, Sapphire Court palette)
 
 Contract for the ApexBet rebuild (2026-12-04). Read this + `DESIGN.md` before

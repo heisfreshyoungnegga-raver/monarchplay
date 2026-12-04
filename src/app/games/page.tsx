@@ -13,6 +13,7 @@ const FILTERS = [
   { key: "slots", label: "Slots" },
   { key: "table", label: "Table" },
   { key: "arcade", label: "Arcade" },
+  { key: "live", label: "Live" },
 ] as const;
 
 type FilterKey = (typeof FILTERS)[number]["key"];
@@ -27,8 +28,8 @@ function matches(g: (typeof GAMES_PAGE_GAMES)[number], filter: FilterKey) {
 }
 
 /**
- * Games lobby — ApexBet look: header card (title + count), sticky filter
- * bar (search + filter pills + sort), then a 2/3/4-column grid of ApexBet
+ * Games lobby — Royale Gold look: header card (title + count), sticky filter
+ * bar (search + filter pills + sort), then a 2/3/4-column grid of Royale Gold
  * tiles. Honest empty state. No spotlight card — the header card is the
  * entry point, matching the §7 lobby brief.
  */
@@ -57,8 +58,8 @@ function GamesPageInner() {
             width: 40,
             height: 40,
             borderRadius: 8,
-            background: "var(--accent-soft, rgba(59,130,246,.14))",
-            color: "var(--accent-text, var(--accent, #2563EB))",
+            background: "var(--accent-soft, rgba(242,194,48,.14))",
+            color: "var(--accent-text, var(--accent, #F2C230))",
             display: "grid",
             placeItems: "center",
           }}
@@ -79,8 +80,8 @@ function GamesPageInner() {
           style={{
             padding: "6px 12px",
             borderRadius: 999,
-            background: "var(--accent-soft, rgba(59,130,246,.14))",
-            color: "var(--accent-text, var(--accent, #2563EB))",
+            background: "var(--accent-soft, rgba(242,194,48,.14))",
+            color: "var(--accent-text, var(--accent, #F2C230))",
             fontSize: 13,
             fontWeight: 800,
             fontVariantNumeric: "tabular-nums",
@@ -122,8 +123,8 @@ function GamesPageInner() {
                   padding: "7px 16px",
                   borderRadius: 999,
                   border: "1px solid var(--border, var(--color-line-gold))",
-                  background: active ? "var(--accent, #2563EB)" : "transparent",
-                  color: active ? "#fff" : "var(--text-2, var(--color-muted))",
+                  background: active ? "var(--accent, #F2C230)" : "transparent",
+                  color: active ? "#231600" : "var(--text-2, var(--color-muted))",
                   fontWeight: 800,
                   cursor: "pointer",
                   fontSize: 13,

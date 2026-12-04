@@ -16,7 +16,7 @@ const TABS = [
 type TabKey = (typeof TABS)[number]["key"];
 
 /**
- * Account — ApexBet look: profile card with a crown icon avatar (never
+ * Account — Royale Gold look: profile card with a crown icon avatar (never
  * name-initial avatars), level progress (gold bar), balances strip of
  * three equal stat cells with hairline dividers, underline tabs, and
  * hairline list rows. Logic and data are unchanged.
@@ -106,6 +106,25 @@ export default function AccountPage() {
         ))}
       </section>
 
+      {/* Account hub — ApexBet's account menu, Royale Gold rows */}
+      <section className="card apx-card" style={{ marginTop: 14, overflow: "hidden" }}>
+        {[
+          { href: "/my-bets", label: "My Bets", sub: "Bets and results" },
+          { href: "/wallet", label: "My Wallet", sub: "Deposit, withdraw, history" },
+          { href: "/my-matches", label: "My Matches", sub: "Matches you have bet on" },
+          { href: "/promotions", label: "Promotions", sub: "Live offers" },
+          { href: "/settings", label: "Settings", sub: "Password, 2FA, play limits" },
+        ].map((l) => (
+          <Link key={l.href} href={l.href} className="mp-row" style={{ textDecoration: "none" }}>
+            <span style={{ minWidth: 0 }}>
+              <span style={{ display: "block" }}>{l.label}</span>
+              <span style={{ display: "block", fontSize: 12, color: "var(--text-3, var(--color-muted-2))", fontWeight: 500 }}>{l.sub}</span>
+            </span>
+            <span className="mp-row-chev" aria-hidden="true">›</span>
+          </Link>
+        ))}
+      </section>
+
       {/* Underline tabs */}
       <div className="apx-tabs" role="tablist" aria-label="Account sections" style={{ display: "flex", gap: 4, marginTop: 24, borderBottom: "1px solid var(--border-soft, var(--color-line-soft))", overflowX: "auto" }}>
         {TABS.map((t) => {
@@ -122,9 +141,9 @@ export default function AccountPage() {
                 minHeight: 44,
                 padding: "10px 14px",
                 border: 0,
-                borderBottom: `2px solid ${active ? "var(--accent, #2563EB)" : "transparent"}`,
+                borderBottom: `2px solid ${active ? "var(--accent, #F2C230)" : "transparent"}`,
                 background: "transparent",
-                color: active ? "var(--accent-text, var(--accent, #2563EB))" : "var(--text-2, var(--color-muted))",
+                color: active ? "var(--accent-text, var(--accent, #F2C230))" : "var(--text-2, var(--color-muted))",
                 font: "inherit",
                 fontWeight: 800,
                 fontSize: 14,

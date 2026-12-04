@@ -1,108 +1,116 @@
-# MonarchPlay — DESIGN.md (APPROVED direction: Sapphire Court, 2026-12-04)
+# MonarchPlay — DESIGN.md (Royale Gold look, 2026-12-04)
 
-One design system, one token file (`src/app/globals.css` `@theme` + CSS variables). No hard-coded hex in components. This follows the BitStarz prompt's structure, but the identity is MonarchPlay's own — it is **not** Royale Gold's gold-on-midnight, and it is **not** OnyxPlay's onyx + volt lime. Royal Court (purple + champagne, Fraunces + Outfit) was drafted 2026-12-04 and **rejected by Prince** — he asked for 3 new palettes and picked **Sapphire Court**.
+One design system, one token file (`src/app/globals.css` `@theme` + CSS variables). No hard-coded brand hex in components. This is the **actual Royale Gold look** from the Master Prompt v2 (sections 3–7): midnight + gold, Anton + Outfit, Royale Gold's page structures — with the MonarchPlay name + crown mark, never the Royale Gold name. It **supersedes** the Sapphire Court / ApexBet-look direction (see `APEX-LOOK.md`, marked superseded): no sapphire blue, no light theme, no Space Grotesk / DM Sans, no ApexBet banner-hero or landscape casino cards.
+
+Lineage (docs only, never user-facing): the tree this copy descends from was the original Royale Gold casino; its Nov 19–20 OnyxPlay rebrand (onyx `#08080A`, volt lime `#D4FF3F`, Archivo / Space Grotesk) is **not** the target and appears nowhere here.
 
 ## Overview
-A sovereign, premium casino. Deep navy court, sapphire blue, classic gold, one memorable element: the crown mark. Everything else stays quiet and disciplined. Phone-first, GHS + MoMo, fast. Headlines short, descriptions one line max, no paragraphs anywhere a player reads.
+A premium casino + sportsbook. Midnight court, gold money, one memorable element: the crown mark. Everything else stays quiet and disciplined. Phone-first, GHS + MoMo, fast. Headlines short, descriptions one line max, no paragraphs anywhere a player reads.
 
-## Colors (approved — "Sapphire Court")
-| Token | Value | Use |
+## Colors (Master Prompt v2 §5.1 — exact)
+| Token | Value | Use — and only this use |
 |---|---|---|
-| `--color-navy` | `#070D1A` | Page base. Never flat black. Subtle radial glow. |
-| `--color-navy-2` | `#0E1A2E` | Second layer / hero glow base |
-| `--color-steel` | `#14213D` | Cards, panels, modals |
-| `--color-steel-2` | `#0F1930` | Raised surfaces, table rows |
+| `--color-midnight` | `#070812` | Page base. Never flat black. Subtle radial glow. |
+| `--color-midnight-2` | `#0B0E1E` | Second layer / hero glow base |
+| `--color-steel` | `#141828` | Cards, panels, modals |
+| `--color-steel-2` | `#10142A` | Raised surfaces, table rows |
 | `--color-gold` | `#F2C230` | Money, CTAs, wins, logo. Never body text. |
 | `--color-gold-2` | `#FFD964` | Gold gradient top |
 | `--color-gold-3` | `#D9A41C` | Gold gradient bottom |
-| `--color-ice` | `#EEF4FF` | Headings, primary text |
-| `--color-muted` | `rgba(238,244,255,.70)` | Secondary text |
-| `--color-muted-2` | `rgba(238,244,255,.55)` | Tertiary / captions |
-| `--color-sapphire` | `#3B82F6` | Sapphire accent ONLY — live badges, VIP, crown details. Never a page background, never a blue-to-purple gradient. |
-| `--color-felt` | `#0C2B22` | Table / casino felt ONLY — game rooms. Never a page background. |
+| `--color-cream` | `#FFF6D8` | Headings, primary text |
+| `--color-muted` | `rgba(255,246,216,.70)` | Secondary text |
+| `--color-muted-2` | `rgba(255,246,216,.55)` | Tertiary / captions |
+| `--color-felt` | `#0C2B22` | Table / casino felt ONLY — game rooms, table games. Never a page background. |
 | `--color-live` | `#E5322D` | Live indicator |
 | `--color-win` | `#3ED97E` | Wins, success |
 | `--color-lose` | `#FF8A80` | Losses, errors |
 | `--line-gold` | `rgba(242,194,48,.25)` | Hairlines, card borders |
-| `--line-soft` | `rgba(238,244,255,.10)` | Dividers inside cards |
+| `--line-soft` | `rgba(255,246,216,.10)` | Dividers inside cards |
 
-Radii: cards 18px, tiles 16px, buttons 12px, pills 999px, inputs 10px. Shadows: card `0 10px 30px rgba(0,0,0,.45)`; gold CTA `0 8px 20px rgba(242,194,48,.28)`. Gold gradient (CTAs, logo, money only): `linear-gradient(180deg,#FFD964,#D9A41C)`, dark text `#231600`.
+Radii: cards **18px**, tiles **16px**, buttons **12px**, pills **999px**, inputs **10px**. Shadows: card `0 10px 30px rgba(0,0,0,.45)`; header on scroll `0 8px 24px rgba(0,0,0,.5)`; gold CTA `0 8px 20px rgba(242,194,48,.28)`. Gold gradient (CTAs, logo, money only): `linear-gradient(180deg,#FFD964,#D9A41C)`, dark text `#231600`. Dark only — there is no light theme and no theme toggle.
 
-## Typography
+Legacy alias names (`--color-navy`, `--color-ice`, `--accent`, `--accent-text`, `--accent-soft`, `--bg-*`, `--text*`) still exist in `globals.css` and resolve to these same Royale values, so older inline `var(--accent…)` references flip to gold automatically. New code must use the `--color-*` names, never the aliases.
+
+## Typography (§5.2)
 | Role | Font | Size | Weight |
 |---|---|---|---|
-| Hero headline | Space Grotesk, display | `clamp(44px,7vw,84px)` | 700, uppercase, leading 0.95, max 3 lines desktop / 2 phone |
-| Section title | Space Grotesk, display | `clamp(26px,4vw,40px)` | 700, uppercase, one line + count + arrow |
-| Card / UI title | DM Sans | 17–18px | 700, sentence case |
-| Body | DM Sans | 15–16px | 400–500, line-height 1.5 |
-| Micro-label | DM Sans | 11px | 700, uppercase, letter-spacing .08em |
-| Money / balance | DM Sans, tabular-nums | Bold, largest number in its context | 800, gold when a balance or win |
-| Button | DM Sans | 14–15px | 700, letter-spacing .02em |
+| Hero headline | Anton, display | `clamp(44px,7vw,84px)` | 400, uppercase, leading 0.95, max 3 lines desktop / 2 phone |
+| Section title | Anton, display | `clamp(26px,4vw,40px)` | 400, uppercase, one line + count + arrow |
+| Card / UI title | Outfit | 17–18px | 800, sentence case |
+| Body | Outfit | 15–16px | 400–500, line-height 1.5 |
+| Micro-label | Outfit | 11px | 800, uppercase, letter-spacing `.08em` |
+| Money / balance | Outfit, tabular-nums | Bold, largest number in its context | 800, gold when a balance or win |
+| Button | Outfit | 14–15px | 800, letter-spacing `.02em` |
 
-Space Grotesk (modern, distinctive display) + DM Sans (clean, highly readable body) is the deliberate break from Royale Gold's Anton + Outfit and OnyxPlay's Archivo + Space Grotesk.
+Fonts load via `next/font/google` (Anton 400, Outfit 400/500/700/800). The build VM's egress proxy intermittently fails the Google Fonts fetch (transient ECONNRESET — a retry succeeds); self-hosted woff2 was tried and reverted because binaries in `public/` break the GitHub snapshot push (text-only, 16 MB cap).
 
 ## Layout
-Slim sticky header (56–64px): logo + wordmark left, Games / Originals / Live / Winners / Promos centre (desktop), balance chip + gold Deposit + avatar right. Mobile: logo, balance, Deposit, hamburger. On scroll: blur + shadow + gold hairline. Game tiles 3:4 portrait, real cover art, provider pill top-left, hover lifts 4px with gold ring + Play button (desktop), tap = play (mobile). Rows: title + count + "View all →" on one line; mobile scroll-snap, tile ~62vw.
+- **Header (slim, sticky, 60px):** logo + Anton wordmark left, Sports / Live / Games / Scores / My Bets / Promotions centre (desktop), balance chip (cash GH₵ + coins) + gold Deposit + hamburger right. Mobile: logo, balance, Deposit, hamburger — centre nav lives in the hamburger panel. On scroll: blur + shadow + gold hairline. No second header row.
+- **Hero (split, not a banner card):** eyebrow pill, big Anton headline, one-line sub, stat chips from real tile data, ONE gold CTA ("Play Now"), `[OFFER — OWNER TO CONFIRM]` pill, 3D gold coin right (lazy, `dynamic()`, static on reduced-motion / phones).
+- **Homepage order:** hero → announcements (dismissible, per session) → quick actions → featured matches carousel → "All the games" grid with fchip filters → Originals row → New / Slots / Table / Crash / Arcade rows → promo-gold card → Top Players podium + live wins feed → how-it-works (3 steps) → responsible-play strip → footer.
+- **Footer:** brand + columns (Games / Sports / Company / Help), MoMo payment marks, responsible-play line, 18+ mark, giant wordmark, © bar. No dead links.
+- **Game tiles (§5.4):** 3:4 portrait, 16px radius, real SVG cover art filling the tile, HOT/NEW/LIVE pill top-left, MAX ×n pill top-right, name bottom-left over the gradient. Desktop hover: lift 4px + gold ring + Play button centre. Tap = play. Meta line below (Min · RTP · Cash/Coins) so phone players always see it.
+- **Rows:** title + count + "View all →" on one line; mobile horizontal scroll-snap, tile ~62vw, peek the next tile. Desktop grid 4–6 across. Empty state is honest: "No games match that filter." + "Clear filters".
+- **Game rooms:** same shell for all 46 — icon chip + Anton title + tag pill + Min/RTP/Max meta, room card (felt `#0C2B22` only for table/live rooms), provably-fair strip for Crash (one line), last-10-rounds rail below. Fully playable at 390px.
 
-## Elevation & Depth
-One elevation language: flat dark surfaces + one soft shadow + gold hairline. No card-inside-a-card, no heavy shadows mixed with flat panels.
+## Sportsbook (ApexBet's features, Royale Gold's face)
+Presentation borrowed from ApexBet (`~/workspace/apexbet/site/`): match rows, 1X2 odds buttons, bet slip, My Bets / My Matches, booking codes, quick actions, account hub. Never ApexBet's name, logo, wording, or images. Never invent a fixture, team, kickoff time, or odd — an empty feed shows an honest empty state.
 
-## Shapes
-See radii above. Crown mark: original SVG, works at 26px in the header and 200px in the footer, plus a single-colour white-on-dark version. Reusable component (`src/components/BrandLogo.tsx`), same component everywhere.
+- **Featured matches carousel** (homepage): match cards — league, teams, kickoff, three 1X2 odds buttons.
+- **Sports `/sports`:** collapsible league groups, date rows (Today / Tomorrow / date), match rows (kickoff + stacked teams + odds under 1 / X / 2 headings), league filter + team/league search.
+- **Live `/live`:** live scores + minute, 30s refresh. **Scores `/scores`:** finished matches, final scores, 60s refresh.
+- **Bet slip** (`src/components/BetSlip.tsx`, context in `Shell`): floating gold button with selection count, bottom sheet (phone) / card (desktop). Single / Multiple / System tabs; stake entry; total odds; total stake; potential win; place bet → `POST /api/sports/bets`; receipt shows the booking code. Booking-code load: input → `GET /api/sports/bets?code=` → selections land in the slip. System bets: stake per combination, potential win = sum over combinations (max, all correct).
+- **My Bets `/my-bets`:** sports bets (All / Open / Won / Lost, cash-out for open bets) + casino per-game stats + booking-code entry. **My Matches `/my-matches`:** distinct matches bet on, with each bet's status. Both sign-in-gated like ApexBet's ("Sign in to see the bets placed with your wallet.").
+- **Admin `/admin` → Matches tab:** live + upcoming matches from the feed; per match — Save odds (three 1X2 inputs), Feature / Unfeature (homepage carousel), Hide, Kill.
+- **Owner `/owner` → Sports tab:** read-only oversight — live / upcoming / featured counts + match table; controls live in Admin.
+
+### Sports API contract (expected — backend agent is wiring it)
+`src/components/sports/api.ts` is the single client; it normalises shape variants and returns `[]` / `null` on any failure.
+| Endpoint | Shape |
+|---|---|
+| `GET /api/sports/matches/featured` | `{ matches: SportsMatch[] }` |
+| `GET /api/sports/matches/upcoming` | `{ matches: SportsMatch[] }` |
+| `GET /api/sports/matches/live` | `{ matches: SportsMatch[] }` |
+| `GET /api/sports/matches/results` | `{ matches: SportsMatch[] }` |
+| `GET /api/sports/matches/:id` | `{ match: SportsMatch }` |
+| `GET /api/sports/bets` | `{ bets: SportsBet[] }` (signed-in user) |
+| `GET /api/sports/bets?code=XXXX` | `{ bet: SportsBet }` (booking-code load) |
+| `POST /api/sports/bets` | Body `{ type, selections, stake, systemSize? }` → `{ bet: SportsBet }` |
+| `POST /api/sports/bets/:id/cashout` | → `{ bet: SportsBet }` |
+| `POST /api/admin/matches/:id` | Body `{ action: "feature" \| "unfeature" \| "hide" \| "kill" \| "odds", odds?: { home, draw, away } }` |
+
+`SportsMatch`: `{ id, league, country?, kickoff (ISO), status: "upcoming"|"live"|"finished", home, away, homeScore?, awayScore?, minute?, odds: { home, draw, away }, featured? }`. Odds accept `{ home, draw, away }` | `{ "1","X","2" }` | `{ homeWin, draw, awayWin }`. A match with no odd > 1 never renders as bettable. **Not yet live (2026-12-04 19:xx):** the sports endpoints above do not exist in this tree yet — the backend agent is building them; the UI degrades to honest empty states until they land. The admin match-controls route is also expected, not live: until it exists, the Admin Matches tab shows "Match controls are not live yet".
+
+### Already-live sports data (no new contract needed)
+- Live wins feed (homepage): `GET /api/games/history` → `{ wins: [{ name, amount, game }] }` (real GameResults, empty when none).
+- My Bets casino stats: `GET /api/games/stats` → per-game `{ played, wins, losses, streak, best }`.
+- Top Players podium: `TOP_PLAYERS` in `src/lib/tiles.ts` is an empty array — the podium renders an honest empty state until a real top-players source exists. No winners are ever invented.
+
+## Wallet / cashier (§5.6)
+One cashier. Cash and coins in **separate, clearly labelled cards** — never mixed, never convertible. Deposit: amount chips → MoMo network picker (MTN / Telecel / AirtelTigo) → number field → fee + **exact total shown before confirm** → big gold confirm. Withdraw: same discipline, same layout. Errors: one line, in place, next to the field. Wallet page also links to My Bets / My Matches; history lives at `#history`.
+
+## Account / auth
+Account: profile hero (crown avatar, never name-initial avatars), level progress (gold bar), balances strip (Cash / Coins / SIM), **account hub rows** (My Bets, My Wallet, My Matches, Promotions, Settings — ApexBet's menu, all real destinations), underline tabs (Activity / Support tickets / Daily rewards). Auth: slim modal, two-step register (account → referral code + country Ghana/Nigeria), one-line errors, 2FA code step kept.
+
+## Admin / Owner
+Same design system (tokens, header, tables, cards). **No logic, permission, or endpoint change.** Admin tabs: Attention / Withdrawals / Players / Tickets / KYC / Codes / Commission / **Matches** (new). Owner tabs: Dashboard / Games / Admins / Dials / Analytics / **Sports** (new, read-only oversight). Owner page is restyled in place, no section dropped.
 
 ## Components
-Primary button: gold gradient, dark text, min-height 48px (44px mobile), hover brightness 1.06 + lift 1px, active press 1px, disabled 40% opacity. Secondary: dark glass, 1px gold hairline, ice text. Danger: red glass, red text, Remove / Reject / Cancel only. Ghost: no bg, gold text, underline on hover, links only. Every button has a visible gold focus ring and does something real — no dead buttons.
+Primary button: gold gradient, dark text, min-height 48px (44px mobile), hover brightness 1.06 + lift 1px, active press 1px, disabled 40% opacity. Secondary: dark glass, 1px gold hairline, cream text, hover gold tint. Danger: red glass, red text, Remove / Reject / Cancel only. Ghost: no bg, gold text, underline on hover, links only. Every button has a visible gold focus ring and does something real — no dead buttons. Odds buttons: steel bg, tiny grey label over a bold gold figure; selected = gold gradient fill, dark text.
 
 ## Motion (budgets)
-Hero 3D (Three.js, lazy, `dynamic()`, static fallback, pauses off-screen, ≤250KB JS, ≤60fps desktop, mobile gets static/2D). Micro-motion 180–320ms, hero 600ms max, easing `cubic-bezier(.22,1,.36,1)`. Win burst capped at 80 particles, 900ms max. `prefers-reduced-motion` disables 3D / parallax / confetti / tilt.
+Hero 3D (Three.js gold coin + gold ring + gold particles, lazy, `dynamic()`, pauses off-screen, disposes on unmount, static frame on reduced-motion). Micro-motion 180–320ms, hero 600ms max, easing `cubic-bezier(.22,1,.36,1)`. Tiles lift + Play slides in (desktop only). Live-feed rows slide in. `prefers-reduced-motion` disables 3D / tilt / ticker / pulse. Mobile gets the static hero — a phone must never lag because of the 3D.
 
 ## Do's and Don'ts
-- Do: one purpose per page, one main CTA, real numbers only, real photos / real game art only.
-- Don't: invent offers, odds, RTPs, winners, review counts, awards, licences; emoji as icons; name-initial avatars; flat SVG covers where real art exists; a second header row; a wall of text; a purple-to-blue gradient; a card inside a card.
+- Do: one purpose per page, one main CTA, real numbers only, real game art only, honest empty states.
+- Don't: invent offers, odds, fixtures, RTPs, winners, review counts, awards, licences; emoji as icons; name-initial avatars; a second header row; a wall of text; any blue accent; a light theme; the words "Royale Gold", "OnyxPlay", "onyx", or "volt" anywhere user-facing.
+- Don't touch: any API route, Prisma schema, money maths, commission, settle logic, crash provably-fair logic, auth/session, roles, referral/trivia/rewards rules, or any endpoint's request/response. If a UI change needs a backend change, list it as an open question — do not invent the endpoint.
 
-## APEX LOOK (2026-12-04 — Prince: "rebuild it with the reference of ApexBet and its looks")
-
-ApexBet (`~/workspace/apexbet/site/`, live https://apexbet.site, screenshot
-`~/workspace/apex-live-2026-11-21.png`, live study 2026-12-04 18:07) is the
-visual reference for MonarchPlay's LOOK — layout, components, feel — never
-its identity (no ApexBet name, bolt mark, wording, or banner images), and
-never its sportsbook content (MonarchPlay stays a 46-game casino).
-
-ApexBet's look: top header ~60px (logo left, nav centre, search + theme
-toggle + Login/Join pills right, centred ~1040px column); wide rounded
-banner hero (~16px radius, headline baked into art, stat chips); quick-actions
-card (6 icon+label columns); section cards with icon-chip + bold caps
-headers + "More ›"; casino cards as full-bleed art rows with name + player
-count over a bottom gradient, HOT pill top-left; filter pills (active = solid
-accent); odds buttons (pale bg, tiny grey label over a larger amber figure);
-vertical hairline lists; white footer with top border, GENERAL links, 18+
-badge. Clean sans, generous white space, 12–16px radii, light shadows.
-
-The rebuild is token-driven (`src/app/globals.css`): `:root` = dark Sapphire
-Court (approved default), `[data-theme="light"]` = ApexBet light. A theme
-toggle in the header flips it; the palette flips in that one file.
-
-### Palette differences — ApexBet vs Sapphire Court (for Prince's one-tap pick)
-
-| Token | ApexBet (live, LIGHT default) | Sapphire Court (MonarchPlay, approved) |
-|---|---|---|
-| Page background | Pale blue-grey `#F5F7F9` | Deep navy `#070D1A` |
-| Header / cards | White `#FFFFFF` | Navy `#0E1A2E` / steel `#14213D` |
-| Card inner / strips | Pale `#F5F8FC` | Navy-2 `#0E1A2E` / steel-2 `#0F1930` |
-| Text | Near-black navy `#0F1B2D` | Ice `#EEF4FF` |
-| Secondary text | Slate `#475569` / `#64748B` | `rgba(238,244,255,.70/.55)` |
-| Borders | Light grey-blue `#E1E5EA` | Gold hairline `rgba(242,194,48,.25)` |
-| Primary accent | Royal blue `~#2563EB` | Sapphire `#3B82F6` |
-| Primary button | Solid royal blue, white text | Gold gradient `#FFD964→#D9A41C`, dark text |
-| Gold / amber figures | Amber `#D97706–#F59E0B` | Classic gold `#F2C230` |
-| Success green | Deep `#1FA855` | Bright `#3ED97E` |
-| HOT badge | Red/orange | Orange `#F97316` |
-| Radius | 12px cards/tiles, pill buttons | 12px cards/tiles (adopted from ApexBet), pill buttons |
-| Fonts | Plain sans (Inter/system-like) | Space Grotesk + DM Sans (approved, kept) |
-| Hero | Photographic banner, dark maroon/black | Navy gradient + SVG art, dark in both themes |
-
-Dark mode exists on ApexBet too (page `#04060A`, header `#010718`, cards
-`#0A0D13`, same blue + amber) — close to Sapphire Court's darkness, but with
-blue/amber accents instead of gold. **Decision pending with Prince:** light
-like ApexBet, or dark Sapphire Court with ApexBet's layout (current default).
-
+## Files changed (Royale Gold rebuild, 2026-12-04)
+- **Tokens:** `src/app/globals.css` (full rewrite — Royale tokens, dark only, all legacy class names re-pointed, new `.rg-*` + sports classes); `public/fonts/` was tried for self-hosted woff2 and reverted (binaries break the snapshot push).
+- **Brand/shell:** `src/app/layout.tsx` (Anton + Outfit, Royale footer with Games/Sports/Company/Help + MoMo marks + giant wordmark), `src/components/BrandLogo.tsx` (gold band, Anton wordmark), `src/components/Shell.tsx` (sports nav, hamburger, cash+coins balance, slip provider, theme toggle removed).
+- **Home/casino:** `src/app/page.tsx` (Royale structure + featured carousel + Originals + honest empty states), `src/components/Hero.tsx` (split hero, one CTA), `src/components/GameTile.tsx` (3:4 portrait), `src/components/SectionHead.tsx` (token flip), `src/components/Dock.tsx` (token flip), `src/components/three/HeroSlot3D.tsx` (gold coin/ring/particles), `src/components/WalletCard.tsx` + `CoinCard.tsx` (token flips), `src/components/StakeBar.tsx` + `src/components/games/shared.tsx` + `HistoryRail.tsx` + `CrashRoom.tsx` + `ChanceRoom.tsx` + `SkillRoom.tsx` + `TriviaRoom.tsx` (blue hexes → gold/cream; horse + tetris piece blue → violet `#8a7cff`, gameplay colours only).
+- **Pages:** `src/app/games/page.tsx` (+ Live filter), `src/app/games/[slug]/page.tsx` (trimmed provably-fair strip), `src/app/wallet/page.tsx` (My Bets / My Matches links), `src/app/account/page.tsx` (account hub rows), `src/app/settings/page.tsx` (token flip), `src/app/admin/page.tsx` (Matches tab), `src/app/owner/page.tsx` (Sports tab), `src/app/promotions/page.tsx` (per-promo CTA), `src/app/jackpots/page.tsx` (token flip).
+- **Modals:** `src/components/AuthModal.tsx`, `src/components/DepositModal.tsx`, `src/components/Toasts.tsx` (token flips).
+- **Sportsbook (new):** `src/components/sports/api.ts` (contract + normaliser), `src/components/sports/MatchBits.tsx` (MatchRow / MatchCard / LeagueGroups / EmptyMatches), `src/components/BetSlip.tsx` (slip context + sheet), `src/app/sports/page.tsx`, `src/app/live/page.tsx`, `src/app/scores/page.tsx`, `src/app/my-bets/page.tsx`, `src/app/my-matches/page.tsx`.
+- **Docs:** `DESIGN.md` (this rewrite), `APEX-LOOK.md` (superseded note, file kept).

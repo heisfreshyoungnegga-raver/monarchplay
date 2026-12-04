@@ -7,7 +7,7 @@ const NETWORKS = ["MTN", "Telecel", "AirtelTigo"] as const;
 const CHIPS = [10, 20, 50, 100, 200, 500];
 
 /**
- * Deposit — ApexBet look: 16px card, big bold title, amount chips as
+ * Deposit — Royale Gold look: 16px card, big bold title, amount chips as
  * odds-style buttons, MoMo network pills, `.apx-field` number field,
  * fee + EXACT total shown before confirm, full-width primary pill.
  * Bottom sheet on phones (existing behaviour kept). While the live MoMo
@@ -94,7 +94,7 @@ export default function DepositModal({ open, onClose, signedIn, onNeedAuth, onDe
                             minHeight: 48,
                             borderRadius: 8,
                             background: "var(--bg-odds, var(--color-steel-2))",
-                            border: `1px solid ${active ? "var(--accent, #2563EB)" : "var(--border-soft, var(--color-line-soft))"}`,
+                            border: `1px solid ${active ? "var(--accent, #F2C230)" : "var(--border-soft, var(--color-line-soft))"}`,
                             cursor: "pointer",
                             display: "flex",
                             flexDirection: "column",
@@ -105,7 +105,7 @@ export default function DepositModal({ open, onClose, signedIn, onNeedAuth, onDe
                           }}
                         >
                           <span style={{ fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--text-3, var(--color-muted-2))" }}>Deposit</span>
-                          <span style={{ fontSize: 15, fontWeight: 800, color: "var(--amber, var(--gold, #D97706))", fontVariantNumeric: "tabular-nums" }}>GH₵ {c}</span>
+                          <span style={{ fontSize: 15, fontWeight: 800, color: "var(--amber, var(--gold, #F2C230))", fontVariantNumeric: "tabular-nums" }}>GH₵ {c}</span>
                         </button>
                       );
                     })}
@@ -130,8 +130,8 @@ export default function DepositModal({ open, onClose, signedIn, onNeedAuth, onDe
                         minHeight: 44,
                         borderRadius: 999,
                         border: "1px solid var(--border, var(--color-line-gold))",
-                        background: active ? "var(--accent, #2563EB)" : "transparent",
-                        color: active ? "#fff" : "var(--text-2, var(--color-muted))",
+                        background: active ? "var(--accent, #F2C230)" : "transparent",
+                        color: active ? "#231600" : "var(--text-2, var(--color-muted))",
                         fontWeight: 800,
                         cursor: "pointer",
                       }}

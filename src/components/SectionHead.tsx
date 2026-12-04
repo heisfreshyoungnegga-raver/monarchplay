@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-/** Section head — APEX LOOK: small accent icon in a pale chip + bold
+/** Section head — ROYALE GOLD: small accent icon in a pale chip + bold
  * uppercase title (15–18px) + "More ›" at the right, optional ‹ › arrows.
- * Compact like ApexBet's CASINO GAMES / FEATURED MATCHES headers — not the
+ * Compact like Royale Gold's CASINO GAMES / FEATURED MATCHES headers — not the
  * old big display title with a gold rule. */
 const ICONS: Record<string, ReactNode> = {
   dice: (

@@ -1,6 +1,7 @@
 /** MonarchPlay crown mark — original SVG, not an emoji or stock icon.
- * Works at 26px in the header/sidebar and at 200px in the footer.
- * `mono` renders a single-colour white version for dark surfaces. */
+ * Works at 26px in the header and at 200px in the footer.
+ * `mono` renders a single-colour cream version for dark surfaces.
+ * Wordmark is Anton: MONARCH in cream, PLAY in a gold gradient. */
 export default function BrandLogo({
   size = 26,
   mono = false,
@@ -10,15 +11,15 @@ export default function BrandLogo({
   mono?: boolean;
   withWordmark?: boolean;
 }) {
-  const gold = mono ? "#EEF4FF" : "#F2C230";
-  const gold2 = mono ? "#EEF4FF" : "#FFD964";
-  const band = mono ? "#EEF4FF" : "#3B82F6";
+  const gold = mono ? "#FFF6D8" : "#F2C230";
+  const gold2 = mono ? "#FFF6D8" : "#FFD964";
+  const band = mono ? "#FFF6D8" : "#D9A41C";
   const mark = (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="MonarchPlay crown" style={{ flex: "none" }}>
       <path d="M12 44 L8 18 L21 29 L32 11 L43 29 L56 18 L52 44 Z" fill={gold} />
       <path d="M12 44 L32 11 L32 44 Z" fill={gold2} opacity={mono ? 1 : 0.55} />
       <rect x="12" y="48" width="40" height="6" rx="3" fill={band} />
-      <circle cx="32" cy="38" r="3" fill={mono ? "#070D1A" : "#070D1A"} />
+      <circle cx="32" cy="38" r="3" fill="#070812" />
     </svg>
   );
   if (!withWordmark) return mark;
@@ -28,10 +29,10 @@ export default function BrandLogo({
       <span
         style={{
           fontFamily: "var(--font-display)",
-          fontWeight: 700,
-          fontSize: 20,
+          fontWeight: 400,
+          fontSize: 22,
           letterSpacing: "0.04em",
-          color: "var(--color-ice)",
+          color: "var(--color-cream)",
           lineHeight: 1,
         }}
       >

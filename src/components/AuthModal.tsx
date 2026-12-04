@@ -5,7 +5,7 @@ import BrandLogo from "./BrandLogo";
 import type { MeUser } from "./Shell";
 
 /**
- * Auth shell — ApexBet look: 16px card, big bold title, `.apx-field`
+ * Auth shell — Royale Gold look: 16px card, big bold title, `.apx-field`
  * fields, full-width primary pill button, secondary link. Bottom sheet
  * on phones, centred card on desktop (existing behaviour kept).
  * Two-step register: step 1 account, step 2 referral code + country.
@@ -88,8 +88,8 @@ export default function AuthModal({ open, mode, onClose, onSignedIn }: {
                   minHeight: 44,
                   borderRadius: 999,
                   border: "1px solid var(--border, var(--color-line-gold))",
-                  background: active ? "var(--accent, #2563EB)" : "transparent",
-                  color: active ? "#fff" : "var(--text-2, var(--color-muted))",
+                  background: active ? "var(--accent, #F2C230)" : "transparent",
+                  color: active ? "#231600" : "var(--text-2, var(--color-muted))",
                   fontWeight: 800,
                   cursor: "pointer",
                 }}

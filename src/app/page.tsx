@@ -1,65 +1,167 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Hero from "@/components/Hero";
 import GameTile from "@/components/GameTile";
-import SectionHead from "@/components/SectionHead";
-import { GAMES_PAGE_GAMES, TILE_GAMES, LIVE_WINS, TOP_PLAYERS } from "@/lib/tiles";
+import { MatchCard } from "@/components/sports/MatchBits";
+import { fetchMatches, type SportsMatch } from "@/components/sports/api";
+import { TILE_GAMES, TOP_PLAYERS } from "@/lib/tiles";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Homepage — APEX LOOK: ApexBet's section order, in Sapphire Court.
- * Header → hero banner → quick-actions card → CASINO GAMES section card
- * (horizontal rail) → FEATURED GAMES card (filter pills + arrows + rail)
- * → LIVE WINS card → HOW IT WORKS card → dark CTA card. One centred
- * 1040px column, generous white space, hairlines, soft 12px radii.
- * No spotlight card, no gold CTA band, no left sidebar.
+ * Homepage — ROYALE GOLD: slim hero, quick actions, featured matches
+ * carousel (real feed only — empty state if the feed has nothing),
+ * "All the games" grid with working fchip filters, Originals row,
+ * category rows, promo-gold card (offer still blank), Top Players
+ * podium + live wins feed (real data only), how-it-works, responsible
+ * play. Full game list lives on /games; wallet detail on /wallet.
  */
+
 const QUICK: { label: string; href: string; icon: ReactNode }[] = [
   { label: "Games", href: "/games", icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2" /><rect x="13" y="3" width="8" height="8" rx="2" /><rect x="3" y="13" width="8" height="8" rx="2" /><rect x="13" y="13" width="8" height="8" rx="2" /></svg> },
+  { label: "Sports", href: "/sports", icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3v18M3 12h18" /></svg> },
+  { label: "Live", href: "/live", icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" /><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8" /></svg> },
   { label: "Crash", href: "/games?filter=crash", icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2c1 4-3 5-3 9a5 5 0 0 0 10 0c0-2-1-3.5-2-5-.5 1.5-1.5 2-2.5 2 .5-2-1-5-2.5-6Z" /><path d="M12 21a3 3 0 0 1-3-3c0-1.5 1-2.5 3-3 2 .5 3 1.5 3 3a3 3 0 0 1-3 3Z" /></svg> },
   { label: "Slots", href: "/games?filter=slots", icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M8 4v16M16 4v16" /></svg> },
-  { label: "Table", href: "/games?filter=table", icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="14" rx="2" /><rect x="8" y="4" width="13" height="14" rx="2" /></svg> },
-  { label: "Coin Games", href: "/games?filter=coins", icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" /></svg> },
-  { label: "All", href: "/games", icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="1.8" /><circle cx="12" cy="5" r="1.8" /><circle cx="19" cy="5" r="1.8" /><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /><circle cx="5" cy="19" r="1.8" /><circle cx="12" cy="19" r="1.8" /><circle cx="19" cy="19" r="1.8" /></svg> },
+  { label: "My Bets", href: "/my-bets", icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg> },
+  { label: "Booking code", href: "/my-bets#booking-code", icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V8Z" /><path d="M13 6v2M13 11v2M13 16v2" /></svg> },
+  { label: "Promotions", href: "/promotions", icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 13.4L12 22 2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8zM6.5 8A1.5 1.5 0 1 0 8 6.5 1.5 1.5 0 0 0 6.5 8z" /></svg> },
 ];
 
-const FEATURED_FILTERS = [
-  { key: "all", label: "All" },
-  { key: "crash", label: "Crash" },
-  { key: "slots", label: "Slots" },
-  { key: "table", label: "Table" },
-  { key: "arcade", label: "Arcade" },
-] as const;
-type FeaturedFilter = (typeof FEATURED_FILTERS)[number]["key"];
+const FILTERS = ["all", "cash", "coins", "crash", "slots", "table", "live"] as const;
+type Filter = (typeof FILTERS)[number];
 
-function filterFeatured(f: FeaturedFilter) {
+const ORIGINAL_SLUGS = [
+  "aviator-gold", "jet-fly", "car-crash", "balloon-burst", "plinko", "mines",
+  "dice-roll", "limbo", "coin-flip", "spin-da-bottle", "lucky-wheel", "hi-lo",
+  "keno", "tower-climb",
+];
+
+function filterGames(f: Filter) {
   if (f === "all") return TILE_GAMES;
+  if (f === "cash" || f === "coins") return TILE_GAMES.filter((g) => g.currency === f);
   if (f === "crash") return TILE_GAMES.filter((g) => g.meta.tag === "crash");
-  if (f === "slots") return TILE_GAMES.filter((g) => g.meta.slots);
-  if (f === "table") return TILE_GAMES.filter((g) => g.meta.tag === "table" || g.meta.tag === "live");
-  return TILE_GAMES.filter((g) => g.meta.tag === "arcade");
+  if (f === "table") return TILE_GAMES.filter((g) => g.meta.tag === "table");
+  if (f === "live") return TILE_GAMES.filter((g) => g.meta.tag === "live");
+  return TILE_GAMES.filter((g) => g.meta.slots);
+}
+
+function Row({ title, tag, games, href }: { title: string; tag: string; games: typeof TILE_GAMES; href: string }) {
+  const rail = useRef<HTMLDivElement>(null);
+  if (games.length === 0) return null;
+  return (
+    <section className="rg-block">
+      <div className="rg-wrap">
+        <div className="sec-head sec-head-row">
+          <div>
+            <span className="sec-tag">{tag}</span>
+            <h2>{title}</h2>
+          </div>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <button type="button" className="apx-arrow-btn" aria-label={`Scroll ${title} left`} onClick={() => rail.current?.scrollBy({ left: -420, behavior: "smooth" })}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+            </button>
+            <button type="button" className="apx-arrow-btn" aria-label={`Scroll ${title} right`} onClick={() => rail.current?.scrollBy({ left: 420, behavior: "smooth" })}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
+            </button>
+            <Link href={href} className="sec-more">View all →</Link>
+          </div>
+        </div>
+        <div className="rg-rail" ref={rail}>
+          {games.map((g) => <GameTile key={g.slug} game={g} />)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const DISMISSED_KEY = "mp-dismissed-announcements";
+function loadDismissed(): Set<string> {
+  try {
+    const raw = sessionStorage.getItem(DISMISSED_KEY);
+    return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+  } catch {
+    return new Set();
+  }
 }
 
 export default function HomePage() {
-  const [featuredFilter, setFeaturedFilter] = useState<FeaturedFilter>("all");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [featured, setFeatured] = useState<SportsMatch[]>([]);
+  const [featuredLoaded, setFeaturedLoaded] = useState(false);
+  const [liveWins, setLiveWins] = useState<{ name: string; amount: number; game: string }[]>([]);
+  const [announcements, setAnnouncements] = useState<{ id: string; title: string; body: string }[]>([]);
+  const [dismissed, setDismissed] = useState<Set<string>>(() => loadDismissed());
+  const [maintenance, setMaintenance] = useState<boolean | null>(null);
   const featuredRail = useRef<HTMLDivElement>(null);
-  const casinoRail = useRef<HTMLDivElement>(null);
-  const scrollRail = (ref: React.RefObject<HTMLDivElement | null>, dir: 1 | -1) =>
-    ref.current?.scrollBy({ left: dir * 420, behavior: "smooth" });
 
-  const featured = filterFeatured(featuredFilter).slice(0, 12);
-  const casino = TILE_GAMES.slice(0, 12);
+  useEffect(() => {
+    fetchMatches("featured").then((m) => { setFeatured(m); setFeaturedLoaded(true); }).catch(() => setFeaturedLoaded(true));
+    fetch("/api/games/history").then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (Array.isArray(j?.wins)) setLiveWins(j.wins);
+    }).catch(() => {});
+    fetch("/api/announcements").then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (Array.isArray(j?.announcements)) setAnnouncements(j.announcements);
+    }).catch(() => {});
+    fetch("/api/games/config").then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (typeof j?.maintenanceMode === "boolean") setMaintenance(j.maintenanceMode);
+    }).catch(() => {});
+  }, []);
+
+  const dismiss = (id: string) => {
+    const next = new Set(dismissed);
+    next.add(id);
+    setDismissed(next);
+    try { sessionStorage.setItem(DISMISSED_KEY, JSON.stringify([...next])); } catch { /* ignore */ }
+  };
+  const visible = announcements.filter((a) => !dismissed.has(a.id));
+
+  const shown = filterGames(filter);
+  const originals = ORIGINAL_SLUGS.map((s) => TILE_GAMES.find((g) => g.slug === s)).filter((g): g is (typeof TILE_GAMES)[number] => !!g);
+  const newGames = TILE_GAMES.filter((g) => g.meta.badge === "new");
+  const slots = TILE_GAMES.filter((g) => g.meta.slots);
+  const table = TILE_GAMES.filter((g) => g.meta.tag === "table" || g.meta.tag === "live");
+  const crash = TILE_GAMES.filter((g) => g.meta.tag === "crash");
+  const arcade = TILE_GAMES.filter((g) => g.meta.tag === "arcade");
+
+  if (maintenance) {
+    return (
+      <main>
+        <section className="rg-block">
+          <div className="rg-wrap">
+            <div className="rg-maint">
+              <h2>MonarchPlay is under maintenance — back soon</h2>
+              <p>We are making things better. Please check back in a little while.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <div>
       <Hero />
 
-      {/* Quick actions — ApexBet's 6-column strip, MonarchPlay categories */}
-      <section className="apx-wrap" style={{ marginTop: 16 }}>
-        <div className="apx-card" style={{ padding: "6px 8px" }}>
+      {visible.length > 0 && (
+        <div className="rg-wrap rg-announce-wrap" role="region" aria-label="Announcements">
+          {visible.map((a) => (
+            <div key={a.id} className="rg-announce">
+              <div className="rg-announce-text">
+                <strong>{a.title}</strong>
+                <span>{a.body}</span>
+              </div>
+              <button type="button" className="rg-announce-x" aria-label={`Dismiss: ${a.title}`} onClick={() => dismiss(a.id)}>×</button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Quick actions */}
+      <section className="rg-wrap" style={{ marginTop: 20 }}>
+        <div className="card" style={{ padding: "6px 8px" }}>
           <div className="apx-quick">
             {QUICK.map((a) => (
               <Link key={a.label} href={a.href}>
@@ -71,88 +173,167 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Casino games — section card + horizontal rail */}
-      <section className="apx-wrap" style={{ marginTop: 16 }}>
-        <div className="apx-card" style={{ padding: "16px 16px 4px" }}>
-          <SectionHead title="Casino Games" count={TILE_GAMES.length} href="/games" icon="dice"
-            onPrev={() => scrollRail(casinoRail, -1)} onNext={() => scrollRail(casinoRail, 1)} />
-          <div className="apx-rail" ref={casinoRail}>
-            {casino.map((g) => <GameTile key={g.slug} game={g} />)}
+      {/* Featured matches — real feed only */}
+      <section className="rg-block">
+        <div className="rg-wrap">
+          <div className="sec-head sec-head-row">
+            <div>
+              <span className="sec-tag">Sportsbook</span>
+              <h2>Featured <em>matches</em></h2>
+            </div>
+            <Link href="/sports" className="sec-more">All matches →</Link>
           </div>
-        </div>
-      </section>
-
-      {/* Featured games — trophy header, filter pills, rail */}
-      <section className="apx-wrap" style={{ marginTop: 16 }}>
-        <div className="apx-card" style={{ padding: "16px 16px 4px" }}>
-          <SectionHead title="Featured Games" href="/games" icon="trophy"
-            onPrev={() => scrollRail(featuredRail, -1)} onNext={() => scrollRail(featuredRail, 1)}
-            extra={<span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.06em", color: "var(--accent-text)", textTransform: "uppercase" }}>Top picks</span>} />
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-            {FEATURED_FILTERS.map((f) => (
-              <button key={f.key} type="button" className="apx-pill" aria-pressed={featuredFilter === f.key}
-                onClick={() => setFeaturedFilter(f.key)}>{f.label}</button>
-            ))}
-          </div>
-          <div className="apx-rail" ref={featuredRail}>
-            {featured.map((g) => <GameTile key={g.slug} game={g} />)}
-          </div>
-        </div>
-      </section>
-
-      {/* Live wins — honest empty state, no invented wins */}
-      <section className="apx-wrap" style={{ marginTop: 16 }}>
-        <div className="apx-card" style={{ padding: 16 }}>
-          <SectionHead title="Live Wins" href="/games" icon="bolt" />
-          {LIVE_WINS.length === 0 ? (
-            <p style={{ margin: "4px 0 0", color: "var(--text-2)", fontSize: 14 }}>No wins on the board yet — be the first.</p>
+          {!featuredLoaded ? (
+            <p style={{ color: "var(--text-2)", fontSize: 14 }}>Loading matches…</p>
+          ) : featured.length === 0 ? (
+            <div className="card" style={{ padding: 20 }}>
+              <p style={{ margin: 0, color: "var(--text-2)", fontSize: 14 }}>No featured matches right now — the full list is on the sports page.</p>
+              <Link href="/sports" className="btn-gold" style={{ textDecoration: "none", marginTop: 12 }}>Browse upcoming matches</Link>
+            </div>
           ) : (
-            <div className="mp-ticker-track">
-              {[...LIVE_WINS, ...LIVE_WINS].map((w, i) => (
-                <span key={i} style={{ fontSize: 14 }}><b style={{ color: "var(--gold-text)" }}>{w.name}</b> won GH₵ {w.amount.toLocaleString()} on {w.game}</span>
-              ))}
+            <div className="rg-rail" ref={featuredRail} style={{ paddingBottom: 6 }}>
+              {featured.map((m) => <MatchCard key={m.id} match={m} />)}
             </div>
           )}
-          {TOP_PLAYERS.length > 0 && (
-            <p style={{ margin: "10px 0 0", color: "var(--text-2)", fontSize: 14 }}>
-              Top player: {TOP_PLAYERS[0].name} — GH₵ {TOP_PLAYERS[0].amount.toLocaleString()} on {TOP_PLAYERS[0].game}
-            </p>
+        </div>
+      </section>
+
+      {/* All the games — fchip filters + grid */}
+      <section className="rg-block" id="games">
+        <div className="rg-wrap">
+          <div className="sec-head">
+            <span className="sec-tag">The floor</span>
+            <h2>All the <em>games</em></h2>
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 14 }} role="group" aria-label="Filter games">
+            {FILTERS.map((f) => (
+              <button key={f} type="button" className="fchip" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+                {f === "all" ? "All games" : f === "cash" ? "Cash · GH₵" : f === "coins" ? "Coins" : f === "crash" ? "Crash" : f === "slots" ? "Slots" : f === "table" ? "Table" : "Live"}
+              </button>
+            ))}
+            <span className="gp-count">{shown.length} of {TILE_GAMES.length} games</span>
+          </div>
+          <div className="rg-games-grid">
+            {shown.slice(0, 12).map((g) => <GameTile key={g.slug} game={g} />)}
+          </div>
+          {shown.length === 0 && (
+            <div className="card" style={{ padding: 24, textAlign: "center", marginTop: 4 }}>
+              <p style={{ margin: "0 0 12px", fontWeight: 700 }}>No games match that filter.</p>
+              <button type="button" className="btn-gold" onClick={() => setFilter("all")}>Clear filters</button>
+            </div>
+          )}
+          {shown.length > 12 && (
+            <div style={{ marginTop: 16, textAlign: "center" }}>
+              <Link href="/games" className="btn-glass" style={{ textDecoration: "none" }}>Show all {shown.length} games</Link>
+            </div>
           )}
         </div>
       </section>
 
-      {/* How it works — a real sequence, numbered strip */}
-      <section className="apx-wrap" style={{ marginTop: 16 }}>
-        <div className="apx-card" style={{ padding: 16 }}>
-          <SectionHead title="Start in minutes" href="/games" icon="star" />
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12 }}>
+      <Row title="MonarchPlay Originals" tag="House games" games={originals} href="/games?filter=crash" />
+      <Row title="New games" tag="Fresh on the floor" games={newGames} href="/games" />
+      <Row title="Slots" tag="Spin" games={slots} href="/games?filter=slots" />
+      <Row title="Table games" tag="Cards & wheels" games={table} href="/games?filter=table" />
+      <Row title="Crash games" tag="High multipliers" games={crash} href="/games?filter=crash" />
+      <Row title="Arcade" tag="Quick play" games={arcade} href="/games?filter=arcade" />
+
+      {/* Promotions — real offer only; the welcome offer is still blank */}
+      <section className="rg-block" id="promos">
+        <div className="rg-wrap">
+          <div className="sec-head">
+            <span className="sec-tag">Promotions</span>
+            <h2>More play for <em>your money</em></h2>
+          </div>
+          <article className="promo-gold">
+            <div>
+              <div className="big">[OFFER — OWNER TO CONFIRM]</div>
+              <p>Our welcome offer is being confirmed. Live promotions are on the promotions page.</p>
+            </div>
+            <Link className="btn" href="/promotions">See promotions</Link>
+          </article>
+        </div>
+      </section>
+
+      {/* Top players + live wins — real data only */}
+      <section className="rg-block" id="top-players">
+        <div className="rg-wrap">
+          <div className="sec-head">
+            <span className="sec-tag">Leaderboard</span>
+            <h2>This week&rsquo;s <em>top players</em></h2>
+          </div>
+          <div className="top-cols">
+            <div className="card" style={{ padding: "8px 16px" }}>
+              {TOP_PLAYERS.length === 0 ? (
+                <p style={{ margin: "12px 0", color: "var(--text-2)", fontSize: 14 }}>No top players yet — be the first on the board.</p>
+              ) : (
+                <div className="lb-table" role="table" aria-label="Top players this week">
+                  {TOP_PLAYERS.map((p, i) => (
+                    <div key={p.name} className={`lb-row${i < 3 ? " lb-top3" : ""}`} role="row">
+                      <span className="lb-rank" role="cell">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="lb-ava" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-1.8 10.2a1 1 0 0 1-1 .8H5.8a1 1 0 0 1-1-.8L3 8z" /></svg>
+                      </span>
+                      <span className="lb-who" role="cell"><b>{p.name}</b><span>{p.game}</span></span>
+                      <span className="lb-amt" role="cell">GH₵ {p.amount.toLocaleString("en-GH")}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <aside className="live-feed" aria-label="Live wins feed">
+              <h3><span className="live-dot" /> Live wins</h3>
+              {liveWins.length === 0 ? (
+                <p style={{ margin: 0, color: "var(--text-2)", fontSize: 14 }}>No wins on the board yet — be the first.</p>
+              ) : (
+                <div className="feed-list">
+                  {liveWins.slice(0, 8).map((w) => (
+                    <div key={w.name + w.amount + w.game} className="feed-row">
+                      <b>{w.name}</b>
+                      <span>won GH₵ {w.amount.toLocaleString("en-GH")}</span>
+                      <small>on {w.game}</small>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="rg-block" id="how">
+        <div className="rg-wrap">
+          <div className="sec-head">
+            <span className="sec-tag">Start to cash-out</span>
+            <h2>Three moves, <em>that&rsquo;s it</em></h2>
+          </div>
+          <div className="how-strip">
             {[
-              ["1", "Create your account", "Email, password, done."],
-              ["2", "Deposit with MoMo", "MTN, Telecel or AirtelTigo."],
-              ["3", "Play and win", "Cash out to MoMo."],
+              ["01", "Deposit", "Top up with MoMo — MTN, Telecel, AirtelTigo."],
+              ["02", "Play", "Stakes from GH₵ 1. Every game shows its RTP."],
+              ["03", "Cash out", "Withdraw to the same MoMo number."],
             ].map(([n, t, d]) => (
-              <div key={n} style={{ textAlign: "center", padding: "4px" }}>
-                <span style={{ width: 36, height: 36, borderRadius: 999, background: "var(--accent)", color: "#fff", fontWeight: 800, display: "inline-grid", placeItems: "center" }}>{n}</span>
-                <div style={{ fontWeight: 800, marginTop: 10, fontSize: 14 }}>{t}</div>
-                <div style={{ fontSize: 12, color: "var(--text-2)", marginTop: 2 }}>{d}</div>
-              </div>
+              <article key={n} className="how-step">
+                <span className="how-num" aria-hidden="true">{n}</span>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Dark CTA card — dark in both themes */}
-      <section className="apx-wrap" style={{ marginTop: 16 }}>
-        <div className="apx-cta" style={{ padding: "28px 24px", display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", justifyContent: "space-between" }}>
-          <div>
-            <h2 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(24px, 4vw, 34px)", textTransform: "uppercase", margin: 0, lineHeight: 1, color: "#fff" }}>
-              Ready to play like <span style={{ color: "#FFD964" }}>royalty?</span>
-            </h2>
-            <p style={{ margin: "8px 0 0", fontWeight: 600, color: "rgba(238,244,255,.75)", fontSize: 14 }}>
-              Browse all {GAMES_PAGE_GAMES.length} games — cash in GH₵, coins for play.
-            </p>
+      {/* Responsible play — one line */}
+      <section className="rg-block">
+        <div className="rg-wrap">
+          <div className="card" style={{ padding: 18, display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+            <span style={{ flex: "none", width: 44, height: 44, borderRadius: 999, border: "1px solid var(--border)", display: "grid", placeItems: "center", fontWeight: 800, fontSize: 13 }}>18+</span>
+            <div>
+              <strong>Play responsibly</strong>
+              <p style={{ margin: "2px 0 0", color: "var(--text-2)", fontSize: 14 }}>Set a limit before you start. Never chase losses. Self-exclude anytime in Settings.</p>
+            </div>
+            <Link href="/settings" className="btn-glass" style={{ textDecoration: "none", marginLeft: "auto" }}>Set limits</Link>
           </div>
-          <Link href="/games" className="apx-btn-primary" style={{ textDecoration: "none" }}>Browse all games</Link>
         </div>
       </section>
     </div>

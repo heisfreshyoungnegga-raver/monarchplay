@@ -4,7 +4,7 @@ import type { Currency } from "@/lib/games";
 import { fmtAmount } from "./games/shared";
 
 /**
- * StakeBar — ApexBet look: three equal `.apx-odds-btn` quick-stake
+ * StakeBar — Royale Gold look: three equal `.apx-odds-btn` quick-stake
  * buttons (tiny caps label over a larger amber figure) + stake input +
  * primary pill Play button. Pinned as a bottom sheet-style bar by the
  * room that renders it (sticky bottom, above the mobile dock).
@@ -106,7 +106,7 @@ export default function StakeBar({
                 minHeight: 48,
                 borderRadius: 8,
                 background: "var(--bg-odds, var(--color-steel-2))",
-                border: `1px solid ${active ? "var(--accent, #2563EB)" : "var(--border-soft, var(--color-line-soft))"}`,
+                border: `1px solid ${active ? "var(--accent, #F2C230)" : "var(--border-soft, var(--color-line-soft))"}`,
                 cursor: "pointer",
                 display: "flex",
                 flexDirection: "column",
@@ -119,7 +119,7 @@ export default function StakeBar({
               <span style={{ fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--text-3, var(--color-muted-2))" }}>
                 Stake
               </span>
-              <span style={{ fontSize: 15, fontWeight: 800, color: "var(--amber, var(--gold, #D97706))", fontVariantNumeric: "tabular-nums" }}>
+              <span style={{ fontSize: 15, fontWeight: 800, color: "var(--amber, var(--gold, #F2C230))", fontVariantNumeric: "tabular-nums" }}>
                 {currency === "coins" ? `${c}` : `GH₵ ${c}`}
               </span>
             </button>

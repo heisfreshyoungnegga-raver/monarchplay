@@ -91,7 +91,7 @@ function GamesPageInner() {
         </span>
       </section>
 
-      {/* Sticky filter bar */}
+      {/* Filter bar (not sticky — the sticky version covered card tops while scrolling) */}
       <div
         className="mp-sticky-bar"
         style={{

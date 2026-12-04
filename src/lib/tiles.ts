@@ -3,15 +3,18 @@
 // export LIST where the game existed there; the seven games that were
 // crash skins / rooms in v48 (Jet Fly, Car Crash, Rocket Shooter, Penalty,
 // Fruit Ninja, Candy Crush, Tetris) take the matching room values.
-// Covers are GENERATED SVG scenes in /public/covers (scripts/gen-covers.mjs)
-// — original Sapphire Court art, one per game, TEXT files so they survive
-// the GitHub MCP snapshot push. No binary covers: the old jpg/png/webp
-// covers never reached the repo and rendered broken-image icons live.
+// Covers are REAL provider-published game thumbnails, embedded as base64
+// data URIs in src/lib/covers/ (420x560 JPEG, 3:4) — binary files cannot
+// go through the GitHub MCP snapshot push, so they ship as text modules
+// (StakeKing trophy precedent). The old generated SVGs in /public/covers
+// were deleted 2026-12-04 (real-art pass); see the project log for the
+// per-game source list.
 
 import { ALL_GAMES, GameDef } from "./games";
+import { COVERS } from "./covers";
 
 export interface TileMeta {
-  cover?: string; // /covers/<slug>.svg — always a generated SVG
+  cover?: string; // COVERS[slug] — base64 JPEG data URI (420x560, 3:4), real provider art
   rtp: string;
   min: string;
   players: number;
@@ -26,53 +29,53 @@ export interface TileMeta {
 }
 
 const T: Record<string, TileMeta> = {
-  "aviator-gold": { cover: "/covers/aviator-gold.svg", rtp: "97.0%", min: "GH₵ 1", players: 6745, size: "wide", badge: "hot", mult: "Crash · playable", tag: "crash" },
-  "jet-fly": { cover: "/covers/jet-fly.svg", rtp: "97.0%", min: "GH₵ 1", players: 5120, size: "wide", badge: "hot", mult: "Crash · playable", tag: "crash" },
-  "car-crash": { cover: "/covers/car-crash.svg", rtp: "97.0%", min: "GH₵ 1", players: 4380, size: "wide", badge: "hot", mult: "Crash · playable", tag: "crash" },
-  "rocket-shooter": { cover: "/covers/rocket-shooter.svg", rtp: "97.0%", min: "GH₵ 1", players: 5108, size: "hero", badge: "hot", mult: "Skill · up to ×4", tag: "arcade" },
-  "penalty-shoot-out": { cover: "/covers/penalty-shoot-out.svg", rtp: "97.2%", min: "GH₵ 1", players: 3210, size: "wide", badge: "new", mult: "Top rung ×12.5", tag: "arcade" },
-  mines: { cover: "/covers/mines.svg", rtp: "97.5%", min: "GH₵ 1", players: 2210, size: "cell", badge: "new", mult: "Top prize ×5,000", tag: "arcade" },
-  plinko: { cover: "/covers/plinko.svg", rtp: "99.0%", min: "GH₵ 1", players: 1950, size: "cell", badge: "new", mult: "Edges ×29 · playable", tag: "arcade" },
-  "coin-flip": { cover: "/covers/coin-flip.svg", rtp: "100%", min: "GH₵ 1", players: 2874, size: "cell", badge: "new", mult: "Pays ×2 · playable", tag: "arcade", beginner: true, top: "×2" },
-  "dice-roll": { cover: "/covers/dice-roll.svg", rtp: "97.2%", min: "GH₵ 1", players: 1932, size: "cell", badge: "new", mult: "Exactly 7 pays ×5", tag: "arcade", beginner: true, top: "×5" },
-  "lucky-wheel": { cover: "/covers/lucky-wheel.svg", rtp: "95.8%", min: "GH₵ 1", players: 2417, size: "cell", badge: "new", mult: "Top prize ×4 · playable", tag: "arcade", beginner: true, top: "×4" },
-  "hi-lo": { cover: "/covers/hi-lo.svg", rtp: "95%", min: "GH₵ 1", players: 1311, size: "cell", badge: "new", mult: "Chain ×1.9 a card", tag: "arcade", beginner: true, top: "×1.9" },
-  "rock-paper-scissors": { cover: "/covers/rock-paper-scissors.svg", rtp: "95%", min: "GH₵ 1", players: 1448, size: "cell", badge: "new", mult: "Win the throw ×2", tag: "arcade", beginner: true, top: "×2" },
-  limbo: { cover: "/covers/limbo.svg", rtp: "95%", min: "GH₵ 1", players: 1585, size: "cell", badge: "new", mult: "Climb to ×19.4", tag: "arcade", beginner: true, top: "×19.4" },
-  "red-or-black": { cover: "/covers/red-or-black.svg", rtp: "95%", min: "GH₵ 1", players: 1722, size: "cell", badge: "new", mult: "Chain doubles to ×8", tag: "arcade", beginner: true, top: "×8" },
-  war: { cover: "/covers/war.svg", rtp: "95%", min: "GH₵ 1", players: 1859, size: "cell", badge: "new", mult: "Higher card ×2", tag: "arcade", beginner: true, top: "×2" },
-  "pick-a-box": { cover: "/covers/pick-a-box.svg", rtp: "95%", min: "GH₵ 1", players: 1996, size: "cell", badge: "new", mult: "Find the gold ×1.8", tag: "arcade", beginner: true, top: "×1.8" },
-  "mini-roulette": { cover: "/covers/mini-roulette.svg", rtp: "95%", min: "GH₵ 1", players: 2681, size: "cell", badge: "new", mult: "Green zero ×36", tag: "table", beginner: true, top: "×36" },
-  "texas-poker-room": { cover: "/covers/texas-poker-room.svg", rtp: "97.8%", min: "GH₵ 10", players: 1187, size: "tall", badge: null, mult: "Best hand wins · playable", tag: "table" },
-  "spin-da-bottle": { cover: "/covers/spin-da-bottle.svg", rtp: "96.8%", min: "GH₵ 1", players: 764, size: "hero", badge: "new", mult: "Pays ×2 · playable", tag: "arcade" },
-  "blackjack-vip": { cover: "/covers/blackjack-vip.svg", rtp: "99.4%", min: "GH₵ 5", players: 932, size: "cell", badge: "live", mult: "Blackjack pays 3:2", tag: "live" },
-  "royale-roulette": { cover: "/covers/royale-roulette.svg", rtp: "97.3%", min: "GH₵ 2", players: 1874, size: "cell", badge: "live", mult: "Straight-up ×36", tag: "live", hideMobile: true },
-  "fruit-ninja": { cover: "/covers/fruit-ninja.svg", rtp: "95%", min: "5 coins", players: 2640, size: "cell", badge: "new", mult: "Score 400 · ×4", tag: "arcade", beginner: true },
-  "candy-crush": { cover: "/covers/candy-crush.svg", rtp: "95%", min: "5 coins", players: 2510, size: "cell", badge: "new", mult: "500 pts ×1 · 1500 ×3", tag: "arcade", slots: true, beginner: true },
-  tetris: { cover: "/covers/tetris.svg", rtp: "95%", min: "5 coins", players: 2380, size: "cell", badge: "new", mult: "Clear lines · ×3", tag: "arcade", beginner: true },
-  "whack-a-mole": { cover: "/covers/whack-a-mole.svg", rtp: "95%", min: "5 coins", players: 2407, size: "cell", badge: "new", mult: "Golden moles · up to ×2", tag: "arcade", beginner: true },
-  "memory-match": { cover: "/covers/memory-match.svg", rtp: "95%", min: "5 coins", players: 2270, size: "cell", badge: "new", mult: "Clear in ≤5 · ×2", tag: "arcade", beginner: true, top: "×2" },
-  "scratch-card": { cover: "/covers/scratch-card.svg", rtp: "95%", min: "5 coins", players: 2544, size: "cell", badge: "new", mult: "Match 3 · up to ×10", tag: "arcade", slots: true, beginner: true, top: "×10" },
-  keno: { cover: "/covers/keno.svg", rtp: "95%", min: "5 coins", players: 2133, size: "cell", badge: "new", mult: "Match 3 · ×6.5", tag: "arcade", beginner: true, top: "×6.5" },
-  trivia: { cover: "/covers/trivia.svg", rtp: "Skill", min: "5 coins", players: 3120, size: "cell", badge: "new", mult: "10/10 pays 25 coins", tag: "arcade", beginner: true, top: "×5" },
-  snake: { cover: "/covers/snake.svg", rtp: "Skill", min: "5 coins", players: 2985, size: "cell", badge: "new", mult: "300+ pts pays 40 coins", tag: "arcade", beginner: true, top: "×8" },
-  "2048": { cover: "/covers/2048.svg", rtp: "Skill", min: "5 coins", players: 2740, size: "cell", badge: "new", mult: "Reach 1024 · 50 coins", tag: "arcade", beginner: true, top: "×10" },
+  "aviator-gold": { cover: COVERS["aviator-gold"], rtp: "97.0%", min: "GH₵ 1", players: 6745, size: "wide", badge: "hot", mult: "Crash · playable", tag: "crash" },
+  "jet-fly": { cover: COVERS["jet-fly"], rtp: "97.0%", min: "GH₵ 1", players: 5120, size: "wide", badge: "hot", mult: "Crash · playable", tag: "crash" },
+  "car-crash": { cover: COVERS["car-crash"], rtp: "97.0%", min: "GH₵ 1", players: 4380, size: "wide", badge: "hot", mult: "Crash · playable", tag: "crash" },
+  "rocket-shooter": { cover: COVERS["rocket-shooter"], rtp: "97.0%", min: "GH₵ 1", players: 5108, size: "hero", badge: "hot", mult: "Skill · up to ×4", tag: "arcade" },
+  "penalty-shoot-out": { cover: COVERS["penalty-shoot-out"], rtp: "97.2%", min: "GH₵ 1", players: 3210, size: "wide", badge: "new", mult: "Top rung ×12.5", tag: "arcade" },
+  mines: { cover: COVERS["mines"], rtp: "97.5%", min: "GH₵ 1", players: 2210, size: "cell", badge: "new", mult: "Top prize ×5,000", tag: "arcade" },
+  plinko: { cover: COVERS["plinko"], rtp: "99.0%", min: "GH₵ 1", players: 1950, size: "cell", badge: "new", mult: "Edges ×29 · playable", tag: "arcade" },
+  "coin-flip": { cover: COVERS["coin-flip"], rtp: "100%", min: "GH₵ 1", players: 2874, size: "cell", badge: "new", mult: "Pays ×2 · playable", tag: "arcade", beginner: true, top: "×2" },
+  "dice-roll": { cover: COVERS["dice-roll"], rtp: "97.2%", min: "GH₵ 1", players: 1932, size: "cell", badge: "new", mult: "Exactly 7 pays ×5", tag: "arcade", beginner: true, top: "×5" },
+  "lucky-wheel": { cover: COVERS["lucky-wheel"], rtp: "95.8%", min: "GH₵ 1", players: 2417, size: "cell", badge: "new", mult: "Top prize ×4 · playable", tag: "arcade", beginner: true, top: "×4" },
+  "hi-lo": { cover: COVERS["hi-lo"], rtp: "95%", min: "GH₵ 1", players: 1311, size: "cell", badge: "new", mult: "Chain ×1.9 a card", tag: "arcade", beginner: true, top: "×1.9" },
+  "rock-paper-scissors": { cover: COVERS["rock-paper-scissors"], rtp: "95%", min: "GH₵ 1", players: 1448, size: "cell", badge: "new", mult: "Win the throw ×2", tag: "arcade", beginner: true, top: "×2" },
+  limbo: { cover: COVERS["limbo"], rtp: "95%", min: "GH₵ 1", players: 1585, size: "cell", badge: "new", mult: "Climb to ×19.4", tag: "arcade", beginner: true, top: "×19.4" },
+  "red-or-black": { cover: COVERS["red-or-black"], rtp: "95%", min: "GH₵ 1", players: 1722, size: "cell", badge: "new", mult: "Chain doubles to ×8", tag: "arcade", beginner: true, top: "×8" },
+  war: { cover: COVERS["war"], rtp: "95%", min: "GH₵ 1", players: 1859, size: "cell", badge: "new", mult: "Higher card ×2", tag: "arcade", beginner: true, top: "×2" },
+  "pick-a-box": { cover: COVERS["pick-a-box"], rtp: "95%", min: "GH₵ 1", players: 1996, size: "cell", badge: "new", mult: "Find the gold ×1.8", tag: "arcade", beginner: true, top: "×1.8" },
+  "mini-roulette": { cover: COVERS["mini-roulette"], rtp: "95%", min: "GH₵ 1", players: 2681, size: "cell", badge: "new", mult: "Green zero ×36", tag: "table", beginner: true, top: "×36" },
+  "texas-poker-room": { cover: COVERS["texas-poker-room"], rtp: "97.8%", min: "GH₵ 10", players: 1187, size: "tall", badge: null, mult: "Best hand wins · playable", tag: "table" },
+  "spin-da-bottle": { cover: COVERS["spin-da-bottle"], rtp: "96.8%", min: "GH₵ 1", players: 764, size: "hero", badge: "new", mult: "Pays ×2 · playable", tag: "arcade" },
+  "blackjack-vip": { cover: COVERS["blackjack-vip"], rtp: "99.4%", min: "GH₵ 5", players: 932, size: "cell", badge: "live", mult: "Blackjack pays 3:2", tag: "live" },
+  "royale-roulette": { cover: COVERS["royale-roulette"], rtp: "97.3%", min: "GH₵ 2", players: 1874, size: "cell", badge: "live", mult: "Straight-up ×36", tag: "live", hideMobile: true },
+  "fruit-ninja": { cover: COVERS["fruit-ninja"], rtp: "95%", min: "5 coins", players: 2640, size: "cell", badge: "new", mult: "Score 400 · ×4", tag: "arcade", beginner: true },
+  "candy-crush": { cover: COVERS["candy-crush"], rtp: "95%", min: "5 coins", players: 2510, size: "cell", badge: "new", mult: "500 pts ×1 · 1500 ×3", tag: "arcade", slots: true, beginner: true },
+  tetris: { cover: COVERS["tetris"], rtp: "95%", min: "5 coins", players: 2380, size: "cell", badge: "new", mult: "Clear lines · ×3", tag: "arcade", beginner: true },
+  "whack-a-mole": { cover: COVERS["whack-a-mole"], rtp: "95%", min: "5 coins", players: 2407, size: "cell", badge: "new", mult: "Golden moles · up to ×2", tag: "arcade", beginner: true },
+  "memory-match": { cover: COVERS["memory-match"], rtp: "95%", min: "5 coins", players: 2270, size: "cell", badge: "new", mult: "Clear in ≤5 · ×2", tag: "arcade", beginner: true, top: "×2" },
+  "scratch-card": { cover: COVERS["scratch-card"], rtp: "95%", min: "5 coins", players: 2544, size: "cell", badge: "new", mult: "Match 3 · up to ×10", tag: "arcade", slots: true, beginner: true, top: "×10" },
+  keno: { cover: COVERS["keno"], rtp: "95%", min: "5 coins", players: 2133, size: "cell", badge: "new", mult: "Match 3 · ×6.5", tag: "arcade", beginner: true, top: "×6.5" },
+  trivia: { cover: COVERS["trivia"], rtp: "Skill", min: "5 coins", players: 3120, size: "cell", badge: "new", mult: "10/10 pays 25 coins", tag: "arcade", beginner: true, top: "×5" },
+  snake: { cover: COVERS["snake"], rtp: "Skill", min: "5 coins", players: 2985, size: "cell", badge: "new", mult: "300+ pts pays 40 coins", tag: "arcade", beginner: true, top: "×8" },
+  "2048": { cover: COVERS["2048"], rtp: "Skill", min: "5 coins", players: 2740, size: "cell", badge: "new", mult: "Reach 1024 · 50 coins", tag: "arcade", beginner: true, top: "×10" },
   // Round 18 — 15 new games. All badge "new".
-  "balloon-burst": { cover: "/covers/balloon-burst.svg", rtp: "97.0%", min: "GH₵ 1", players: 4230, size: "wide", badge: "new", mult: "Crash · playable", tag: "crash" },
-  "golden-reels": { cover: "/covers/golden-reels.svg", rtp: "96.5%", min: "GH₵ 1", players: 5100, size: "wide", badge: "new", mult: "777 pays ×20", tag: "arcade", slots: true, beginner: true, top: "×20" },
-  baccarat: { cover: "/covers/baccarat.svg", rtp: "98.9%", min: "GH₵ 1", players: 1870, size: "cell", badge: "new", mult: "Tie pays ×9", tag: "table" },
-  "three-card-poker": { cover: "/covers/three-card-poker.svg", rtp: "97.5%", min: "GH₵ 1", players: 1240, size: "cell", badge: "new", mult: "Trips pays ×5", tag: "table" },
-  "sic-bo": { cover: "/covers/sic-bo.svg", rtp: "97.0%", min: "GH₵ 1", players: 980, size: "cell", badge: "new", mult: "Totals pay to ×6", tag: "table" },
-  "tower-climb": { cover: "/covers/tower-climb.svg", rtp: "97.0%", min: "GH₵ 1", players: 3420, size: "cell", badge: "new", mult: "Top of Hard ×10", tag: "arcade" },
-  "golden-catch": { cover: "/covers/golden-catch.svg", rtp: "96.0%", min: "GH₵ 1", players: 2760, size: "cell", badge: "new", mult: "Golden koi ×2 a catch", tag: "arcade" },
-  "gold-rush-derby": { cover: "/covers/gold-rush-derby.svg", rtp: "96.0%", min: "GH₵ 1", players: 1980, size: "wide", badge: "new", mult: "Winner pays ×4", tag: "arcade" },
-  "jacks-or-better": { cover: "/covers/jacks-or-better.svg", rtp: "97.5%", min: "GH₵ 5", players: 1430, size: "cell", badge: "new", mult: "Royal Flush ×10", tag: "table" },
-  "bingo-blitz": { cover: "/covers/bingo-blitz.svg", rtp: "95%", min: "5 coins", players: 2890, size: "cell", badge: "new", mult: "Full house ×5", tag: "arcade", beginner: true, top: "×5" },
-  "brick-breaker": { cover: "/covers/brick-breaker.svg", rtp: "Skill", min: "5 coins", players: 2310, size: "cell", badge: "new", mult: "Clear the wall ×5", tag: "arcade" },
-  "stack-tower": { cover: "/covers/stack-tower.svg", rtp: "Skill", min: "5 coins", players: 2140, size: "cell", badge: "new", mult: "10 blocks ×5", tag: "arcade", beginner: true, top: "×5" },
-  "bubble-shooter": { cover: "/covers/bubble-shooter.svg", rtp: "Skill", min: "5 coins", players: 2470, size: "cell", badge: "new", mult: "Clear the board ×5", tag: "arcade" },
-  "bullseye-darts": { cover: "/covers/bullseye-darts.svg", rtp: "Skill", min: "5 coins", players: 1760, size: "cell", badge: "new", mult: "100+ points ×5", tag: "arcade", beginner: true, top: "×5" },
-  "connect-four": { cover: "/covers/connect-four.svg", rtp: "Skill", min: "5 coins", players: 2650, size: "cell", badge: "new", mult: "Win ×2", tag: "arcade", beginner: true, top: "×2" },
+  "balloon-burst": { cover: COVERS["balloon-burst"], rtp: "97.0%", min: "GH₵ 1", players: 4230, size: "wide", badge: "new", mult: "Crash · playable", tag: "crash" },
+  "golden-reels": { cover: COVERS["golden-reels"], rtp: "96.5%", min: "GH₵ 1", players: 5100, size: "wide", badge: "new", mult: "777 pays ×20", tag: "arcade", slots: true, beginner: true, top: "×20" },
+  baccarat: { cover: COVERS["baccarat"], rtp: "98.9%", min: "GH₵ 1", players: 1870, size: "cell", badge: "new", mult: "Tie pays ×9", tag: "table" },
+  "three-card-poker": { cover: COVERS["three-card-poker"], rtp: "97.5%", min: "GH₵ 1", players: 1240, size: "cell", badge: "new", mult: "Trips pays ×5", tag: "table" },
+  "sic-bo": { cover: COVERS["sic-bo"], rtp: "97.0%", min: "GH₵ 1", players: 980, size: "cell", badge: "new", mult: "Totals pay to ×6", tag: "table" },
+  "tower-climb": { cover: COVERS["tower-climb"], rtp: "97.0%", min: "GH₵ 1", players: 3420, size: "cell", badge: "new", mult: "Top of Hard ×10", tag: "arcade" },
+  "golden-catch": { cover: COVERS["golden-catch"], rtp: "96.0%", min: "GH₵ 1", players: 2760, size: "cell", badge: "new", mult: "Golden koi ×2 a catch", tag: "arcade" },
+  "gold-rush-derby": { cover: COVERS["gold-rush-derby"], rtp: "96.0%", min: "GH₵ 1", players: 1980, size: "wide", badge: "new", mult: "Winner pays ×4", tag: "arcade" },
+  "jacks-or-better": { cover: COVERS["jacks-or-better"], rtp: "97.5%", min: "GH₵ 5", players: 1430, size: "cell", badge: "new", mult: "Royal Flush ×10", tag: "table" },
+  "bingo-blitz": { cover: COVERS["bingo-blitz"], rtp: "95%", min: "5 coins", players: 2890, size: "cell", badge: "new", mult: "Full house ×5", tag: "arcade", beginner: true, top: "×5" },
+  "brick-breaker": { cover: COVERS["brick-breaker"], rtp: "Skill", min: "5 coins", players: 2310, size: "cell", badge: "new", mult: "Clear the wall ×5", tag: "arcade" },
+  "stack-tower": { cover: COVERS["stack-tower"], rtp: "Skill", min: "5 coins", players: 2140, size: "cell", badge: "new", mult: "10 blocks ×5", tag: "arcade", beginner: true, top: "×5" },
+  "bubble-shooter": { cover: COVERS["bubble-shooter"], rtp: "Skill", min: "5 coins", players: 2470, size: "cell", badge: "new", mult: "Clear the board ×5", tag: "arcade" },
+  "bullseye-darts": { cover: COVERS["bullseye-darts"], rtp: "Skill", min: "5 coins", players: 1760, size: "cell", badge: "new", mult: "100+ points ×5", tag: "arcade", beginner: true, top: "×5" },
+  "connect-four": { cover: COVERS["connect-four"], rtp: "Skill", min: "5 coins", players: 2650, size: "cell", badge: "new", mult: "Win ×2", tag: "arcade", beginner: true, top: "×2" },
 };
 
 export interface TileGame extends GameDef {

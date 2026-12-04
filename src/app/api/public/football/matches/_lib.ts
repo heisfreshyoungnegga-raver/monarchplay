@@ -185,6 +185,11 @@ export function mapEvent(
   const home = comp.competitors.find((c) => c.homeAway === "home");
   const away = comp.competitors.find((c) => c.homeAway === "away");
   if (!home || !away) return null;
+  // Undecided placeholder teams (e.g. "TBD Home" for a qualifier winner
+  // not yet known) are real ESPN rows but not bettable fixtures — drop them.
+  const homeName = home.team.displayName || "";
+  const awayName = away.team.displayName || "";
+  if (/tbd/i.test(homeName) || /tbd/i.test(awayName)) return null;
   const state = (comp.status && comp.status.type && comp.status.type.state) || "pre";
   const status = state === "in" ? "LIVE" : state === "post" ? "COMPLETED" : "UPCOMING";
   const dk = dkOdds(comp);

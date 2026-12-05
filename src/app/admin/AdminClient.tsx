@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { fetchMatches, type SportsMatch } from "@/components/sports/api";
+import AdminCommission from "./AdminCommission";
 
 interface Attention { withdrawals: { pending: number; held: number; awaitingOwner: number; actionable: number }; kycPending: number; openTickets: number; fraud: { userId: string; name: string; payouts: number; deposits: number; ratio: number; level: string }[] }
 interface Withdrawal { id: string; userId: string; amount: number; currency: string; method: string; status: string; createdAt: string; user: { name: string; email: string } }
@@ -26,8 +27,13 @@ const TAB_LABELS: Record<Tab, string> = {
  * Admin — Royale Gold look: stat strip as equal cells with hairline dividers
  * (featured-card style), underline tabs, tables keep `.mp-table` with
  * 11px caps header labels. All logic unchanged.
+ *
+ * This is the OWNER's view of /admin (the full staff portal). A plain
+ * admin never sees it — AdminClient below branches on role (Prince
+ * order 2026-12-05): admins get the commission-only portal
+ * (AdminCommission), the owner keeps everything here.
  */
-export default function AdminClient() {
+function StaffAdminClient() {
   const [tab, setTab] = useState<Tab>("attention");
   const [attention, setAttention] = useState<Attention | null>(null);
   const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
@@ -356,4 +362,17 @@ export default function AdminClient() {
       )}
     </main>
   );
+}
+
+/**
+ * /admin — role-branched (Prince order 2026-12-05). The owner keeps the
+ * full staff portal above; a plain admin sees ONLY their own
+ * commission + payout requests (AdminCommission). The server gate in
+ * page.tsx already keeps users and signed-out visitors out entirely,
+ * and the owner portal (/owner) surfaces every staff function the
+ * admin view used to carry, via this same /admin page for owners.
+ */
+export default function AdminClient({ role }: { role: "admin" | "owner" }) {
+  if (role === "admin") return <AdminCommission />;
+  return <StaffAdminClient />;
 }

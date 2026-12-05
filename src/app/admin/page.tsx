@@ -13,5 +13,8 @@ export default async function AdminPage() {
   const user = await getSessionUser();
   if (!user) redirect("/");
   if (user.role !== "admin" && user.role !== "owner") redirect("/account");
-  return <AdminClient />;
+  // Role-branched (Prince order 2026-12-05): the owner keeps the full
+  // staff portal; a plain admin sees only their own commission +
+  // payout requests (AdminCommission). The gate above is unchanged.
+  return <AdminClient role={user.role} />;
 }

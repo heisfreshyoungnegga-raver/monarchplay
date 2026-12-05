@@ -116,6 +116,8 @@ model User {
   // null is the global default, not tied to a user). (O5) payouts received.
   commissionRules  CommissionRule[]    @relation("RuleAdmin")
   payouts          CommissionPayout[]  @relation("PayoutAdmin")
+  // Dec 2026 (Prince order 2026-12-05): payout requests this admin filed.
+  payoutRequests   AdminPayoutRequest[] @relation("AdminPayoutRequests")
   // P0 Batch 3 (A11): tickets this player opened, and tickets assigned to
   // this admin (their own players' tickets only).
   ticketsOpened    Ticket[]            @relation("TicketPlayer")
@@ -435,6 +437,40 @@ model CommissionPayout {
   createdAt  DateTime @default(now())
 
   @@index([adminId, createdAt])
+}
+
+// Dec 2026 (Prince order 2026-12-05): an admin's request to be paid
+// their commission. The admin requests; the owner approves (no money
+// moves) or rejects; the owner then pays by hand (manual MoMo, like
+// deposits) and marks it paid — marking paid also writes the
+// CommissionPayout row, so the settlement ledger (owed − paid) stays
+// consistent. Statuses: pending → approved → paid, or pending →
+// rejected. Amounts in pending + approved requests are RESERVED
+// against the admin's available commission (earned − paid −
+// requested), so the same cedi can never be requested twice.
+model AdminPayoutRequest {
+  id           String   @id @default(cuid())
+  adminId      String
+  admin        User     @relation("AdminPayoutRequests", fields: [adminId], references: [id])
+  amount       Decimal  @db.Decimal(12, 2)
+  // The fiat the commission was earned in (the admin's currency).
+  fiatCurrency String   @default("GHS")
+  method       String   // "MTN" | "Telecel" | "AirtelTigo" | "bank" | "cash"
+  network      String?  // MoMo network (momo only)
+  phoneNumber  String?  // MoMo number (momo only)
+  accountName  String?  // account holder name (momo + bank)
+  accountNumber String? // bank account number (bank only)
+  status       String   @default("pending") // "pending" | "approved" | "rejected" | "paid"
+  reason       String?  // rejection reason
+  reference    String?  // payout reference (MoMo txn ref) set when marked paid
+  decidedBy    String?  // owner id who approved / rejected
+  decidedAt    DateTime?
+  paidBy       String?  // owner id who marked it paid
+  paidAt       DateTime?
+  createdAt    DateTime @default(now())
+
+  @@index([adminId, createdAt])
+  @@index([status, createdAt])
 }
 
 // P0 Batch 3 (A11): support tickets — tickets + replies only, no live

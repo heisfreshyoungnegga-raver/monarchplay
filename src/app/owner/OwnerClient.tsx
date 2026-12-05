@@ -5,10 +5,12 @@ import Link from "next/link";
 import { fetchMatches, type SportsMatch } from "@/components/sports/api";
 
 interface Stats { deposits: number; paidOut: number; gamePayouts: number; ggrCash: number; netPosition: number; users: number; activeUsers: number; deltas?: { deposits: number; paidOut: number } }
-interface AdminRow { id: string; name: string; email: string; commissionPct: number | null; active: boolean; downlineCount: number }
+interface AdminRow { id: string; name: string; email: string; commissionPct: number | null; active: boolean; downlineCount: number; commissionAllTime?: number; codes?: { id: string; code: string; active: boolean }[] }
 interface GameRow { slug: string; name: string; maxMultiplier: number; visible: boolean; killed: boolean; winChancePct: number | null; playGated: boolean }
+interface PayoutRequest { id: string; admin: { id: string; name: string; email: string | null }; amount: number; method: string; network: string | null; phoneNumber: string | null; accountName: string | null; accountNumber: string | null; status: string; reason: string | null; reference: string | null; createdAt: string; decidedAt: string | null; paidAt: string | null }
+interface PerAdminPayout { admin: { id: string; name: string; email: string | null; commissionPct: number | null; active: boolean }; earned: number; paid: number; requested: number; available: number; pendingCount: number; pendingAmount: number }
 
-type Tab = "dashboard" | "games" | "admins" | "dials" | "analytics" | "sports";
+type Tab = "dashboard" | "games" | "admins" | "dials" | "analytics" | "sports" | "payouts";
 
 const TAB_LABELS: Record<Tab, string> = {
   dashboard: "Dashboard",
@@ -17,6 +19,7 @@ const TAB_LABELS: Record<Tab, string> = {
   dials: "Dials",
   analytics: "Analytics",
   sports: "Sports",
+  payouts: "Payouts",
 };
 
 /**
@@ -38,6 +41,9 @@ export default function OwnerClient() {
   const [liveMatches, setLiveMatches] = useState<SportsMatch[]>([]);
   const [upcomingMatches, setUpcomingMatches] = useState<SportsMatch[]>([]);
   const [sportsLoaded, setSportsLoaded] = useState(false);
+  const [payoutRequests, setPayoutRequests] = useState<PayoutRequest[]>([]);
+  const [perAdminPayouts, setPerAdminPayouts] = useState<PerAdminPayout[]>([]);
+  const [payoutTotals, setPayoutTotals] = useState<{ pending: { count: number; amount: number }; approved: { count: number; amount: number }; paid: { count: number; amount: number } } | null>(null);
 
   useEffect(() => {
     fetch("/api/owner/dashboard-stats").then((r) => r.json()).then(setStats).catch(() => {});
@@ -47,6 +53,7 @@ export default function OwnerClient() {
   useEffect(() => {
     if (tab === "games") fetch("/api/owner/games").then((r) => r.json()).then((d) => setGames(d.games ?? []));
     if (tab === "admins") fetch("/api/owner/admins").then((r) => r.json()).then((d) => setAdmins(d.admins ?? []));
+    if (tab === "payouts") fetch("/api/owner/payout-requests").then((r) => r.json()).then((d) => { setPayoutRequests(d.requests ?? []); setPerAdminPayouts(d.perAdmin ?? []); setPayoutTotals(d.totals ?? null); }).catch(() => {});
     if (tab === "sports") {
       Promise.all([fetchMatches("live"), fetchMatches("upcoming")]).then(([l, u]) => {
         setLiveMatches(l);
@@ -61,6 +68,17 @@ export default function OwnerClient() {
     const d = await res.json();
     if (res.ok) { setAdmins((a) => [d.admin, ...a]); setNewAdmin({ name: "", email: "", password: "", commissionPct: "" }); setMsg(`Admin ${d.admin.name} created.`); }
     else setMsg(d.error ?? "Could not create admin.");
+  }
+
+  /** Generate a referral code FOR an admin (admins no longer have a
+   * Codes tab — the owner issues codes for them). */
+  async function createCodeForAdmin(adminId: string, adminName: string) {
+    const res = await fetch(`/api/owner/admins/${adminId}/codes`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) });
+    const d = await res.json();
+    if (res.ok) {
+      setAdmins((a) => a.map((x) => (x.id === adminId ? { ...x, codes: [...(x.codes ?? []), { id: d.id, code: d.code, active: d.active }] } : x)));
+      setMsg(`New referral code for ${adminName}: ${d.code}`);
+    } else setMsg(d.error ?? "Could not create a code.");
   }
 
   async function toggleGame(slug: string, patch: Partial<GameRow>) {
@@ -82,6 +100,26 @@ export default function OwnerClient() {
     const res = await fetch("/api/owner/platform-settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ globalKill: kill, maintenance }) });
     const d = await res.json();
     setMsg(res.ok ? "Platform settings saved." : (d.error ?? "Could not save."));
+  }
+
+  /** Decide an admin payout request. Approve moves NO money — the owner
+   * pays by hand (manual MoMo) and then marks it paid. */
+  async function decidePayout(id: string, action: "approve" | "reject" | "paid") {
+    let reason: string | undefined;
+    let reference: string | undefined;
+    if (action === "reject") {
+      reason = prompt("Rejection reason (shown to the admin):") ?? "";
+      if (!reason.trim()) return;
+    }
+    if (action === "paid") {
+      reference = prompt("MoMo reference for this payment (optional — leave blank if none):") ?? "";
+    }
+    const res = await fetch("/api/owner/payout-requests", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, action, reason, reference }) });
+    const d = await res.json();
+    if (!res.ok) { setMsg(d.error ?? "Action failed."); return; }
+    setMsg(action === "approve" ? "Payout request approved — pay by hand, then mark it paid." : action === "reject" ? "Payout request rejected." : "Payout marked paid.");
+    const fresh = await fetch("/api/owner/payout-requests").then((r) => r.json()).catch(() => null);
+    if (fresh) { setPayoutRequests(fresh.requests ?? []); setPerAdminPayouts(fresh.perAdmin ?? []); setPayoutTotals(fresh.totals ?? null); }
   }
 
   const statCells: { label: string; value: string; sub?: string; tone?: "win" | "lose" }[] = stats
@@ -202,9 +240,11 @@ export default function OwnerClient() {
             <button className="btn-gold apx-btn-primary" type="submit" style={{ alignSelf: "flex-start" }}>Create admin</button>
           </form>
           <div className="card apx-card" style={{ padding: 4 }}>
-            <div className="mp-table-wrap"><table className="mp-table"><thead><tr><th>Admin</th><th>Commission</th><th>Downline</th><th>Status</th></tr></thead>
+            <div className="mp-table-wrap"><table className="mp-table"><thead><tr><th>Admin</th><th>Commission</th><th>Earned</th><th>Downline</th><th>Referral codes</th><th>Status</th></tr></thead>
               <tbody>{admins.map((a) => (
-                <tr key={a.id}><td>{a.name}<br /><span style={{ color: "var(--text-2, var(--color-muted))", fontSize: 12 }}>{a.email}</span></td><td>{a.commissionPct != null ? `${a.commissionPct}%` : "Site default"}</td><td>{a.downlineCount}</td><td>{a.active ? "Active" : "Inactive"}</td></tr>
+                <tr key={a.id}><td>{a.name}<br /><span style={{ color: "var(--text-2, var(--color-muted))", fontSize: 12 }}>{a.email}</span></td><td>{a.commissionPct != null ? `${a.commissionPct}%` : "Site default"}</td><td>{a.commissionAllTime != null ? `GH₵ ${a.commissionAllTime.toFixed(2)}` : "—"}</td><td>{a.downlineCount}</td>
+                  <td style={{ fontSize: 13 }}>{(a.codes ?? []).map((c) => c.code).join(", ") || "—"} <button className="btn-ghost" style={{ padding: "4px 10px", minHeight: 36, marginLeft: 6 }} onClick={() => void createCodeForAdmin(a.id, a.name)}>New code</button></td>
+                  <td>{a.active ? "Active" : "Inactive"}</td></tr>
               ))}</tbody></table>
               {admins.length === 0 && <p style={{ padding: 16, color: "var(--text-2, var(--color-muted))" }}>No admins yet.</p>}
             </div>
@@ -292,6 +332,59 @@ export default function OwnerClient() {
         <div className="card apx-card" style={{ padding: 18 }}>
           <strong>Analytics</strong>
           <p style={{ margin: "8px 0 0", color: "var(--text-2, var(--color-muted))" }}>Daily and hourly breakdowns, best day, and per-game cash/coins are available from <code>/api/owner/analytics</code> — the table view lands with the BI export pass.</p>
+        </div>
+      )}
+
+      {tab === "payouts" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <p style={{ margin: 0, color: "var(--text-2, var(--color-muted))", fontSize: 14 }}>
+            Admin payout requests. Approving moves no money — pay by hand (manual MoMo, like deposits), then mark the request paid. Marking paid records the payment in the settlement ledger.
+            {payoutTotals && (
+              <> Pending: <strong>{payoutTotals.pending.count} (GH₵ {payoutTotals.pending.amount.toFixed(2)})</strong> · Approved: <strong>{payoutTotals.approved.count} (GH₵ {payoutTotals.approved.amount.toFixed(2)})</strong> · Paid: <strong>{payoutTotals.paid.count} (GH₵ {payoutTotals.paid.amount.toFixed(2)})</strong></>
+            )}
+          </p>
+          <section className="card apx-card" style={{ padding: 4 }}>
+            <div style={{ padding: "14px 16px 0" }}><strong>Commission per admin</strong></div>
+            <div className="mp-table-wrap"><table className="mp-table"><thead><tr><th>Admin</th><th>Earned</th><th>Paid</th><th>Requested</th><th>Available</th><th>Pending</th></tr></thead>
+              <tbody>{perAdminPayouts.map((p) => (
+                <tr key={p.admin.id}>
+                  <td>{p.admin.name}<br /><span style={{ color: "var(--text-2, var(--color-muted))", fontSize: 12 }}>{p.admin.email}</span></td>
+                  <td>GH₵ {p.earned.toFixed(2)}</td>
+                  <td>GH₵ {p.paid.toFixed(2)}</td>
+                  <td>GH₵ {p.requested.toFixed(2)}</td>
+                  <td>GH₵ {p.available.toFixed(2)}</td>
+                  <td>{p.pendingCount} (GH₵ {p.pendingAmount.toFixed(2)})</td>
+                </tr>
+              ))}</tbody></table>
+              {perAdminPayouts.length === 0 && <p style={{ padding: 16, color: "var(--text-2, var(--color-muted))" }}>No admins yet.</p>}
+            </div>
+          </section>
+          <section className="card apx-card" style={{ padding: 4 }}>
+            <div style={{ padding: "14px 16px 0" }}><strong>Payout requests</strong></div>
+            <div className="mp-table-wrap"><table className="mp-table"><thead><tr><th>Date</th><th>Admin</th><th>Amount</th><th>Payout details</th><th>Status</th><th></th></tr></thead>
+              <tbody>{payoutRequests.map((r) => (
+                <tr key={r.id}>
+                  <td>{new Date(r.createdAt).toLocaleDateString()}</td>
+                  <td>{r.admin.name}<br /><span style={{ color: "var(--text-2, var(--color-muted))", fontSize: 12 }}>{r.admin.email}</span></td>
+                  <td>GH₵ {r.amount.toFixed(2)}</td>
+                  <td style={{ fontSize: 13 }}>{[r.method, r.network && r.network !== r.method ? r.network : null, r.phoneNumber, r.accountNumber ? `acct ${r.accountNumber}` : null, r.accountName].filter(Boolean).join(" · ")}
+                    {r.reference && <><br /><span style={{ color: "var(--text-2, var(--color-muted))", fontSize: 12 }}>Ref: {r.reference}</span></>}
+                    {r.reason && <><br /><span style={{ color: "var(--text-2, var(--color-muted))", fontSize: 12 }}>{r.reason}</span></>}
+                  </td>
+                  <td><span className="mp-pill">{r.status}</span></td>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    {r.status === "pending" && (
+                      <><button className="btn-gold apx-btn-primary" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => void decidePayout(r.id, "approve")}>Approve</button> <button className="btn-ghost" style={{ padding: "6px 12px", minHeight: 44 }} onClick={() => void decidePayout(r.id, "reject")}>Reject</button></>
+                    )}
+                    {r.status === "approved" && (
+                      <button className="btn-gold apx-btn-primary" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => void decidePayout(r.id, "paid")}>Mark paid</button>
+                    )}
+                  </td>
+                </tr>
+              ))}</tbody></table>
+              {payoutRequests.length === 0 && <p style={{ padding: 16, color: "var(--text-2, var(--color-muted))" }}>No payout requests yet.</p>}
+            </div>
+          </section>
         </div>
       )}
     </main>

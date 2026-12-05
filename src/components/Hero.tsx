@@ -26,7 +26,12 @@ export default function Hero() {
       <div className="mp-hero-glow" aria-hidden="true" />
       <div className="rg-wrap" style={{ position: "relative" }}>
         <div className="hero-grid" style={{ display: "grid", gap: 8, alignItems: "center", paddingTop: 36, paddingBottom: 36 }}>
-          <div style={{ maxWidth: 620 }}>
+          {/* minWidth: 0 on both grid children (narrow-hero fix,
+              2026-12-05): a grid item's automatic minimum is its
+              min-content size, so the 3D canvas could force the
+              column wider than the phone viewport and clip the coin
+              (and the subtext) at the right edge on a slow load. */}
+          <div style={{ maxWidth: 620, minWidth: 0 }}>
             <span
               className="mp-hero-enter"
               style={{
@@ -89,7 +94,7 @@ export default function Hero() {
             {/* Welcome-offer slot — hidden until Prince confirms a real
                 offer. Never render a placeholder pill to visitors. */}
           </div>
-          <div className="mp-hero-enter-3" aria-hidden="true" style={{ minHeight: 260 }}>
+          <div className="mp-hero-enter-3" aria-hidden="true" style={{ minHeight: 260, minWidth: 0, overflow: "hidden" }}>
             <HeroSlot3D />
           </div>
         </div>

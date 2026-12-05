@@ -26,7 +26,11 @@ export default function BrandLogo({
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
       {mark}
+      {/* .mp-wordmark — hidden below 480px (narrow-header fix,
+          2026-12-05): on a 390px phone the wordmark drops so the
+          crown mark alone is left and Deposit + hamburger fit. */}
       <span
+        className="mp-wordmark"
         style={{
           fontFamily: "var(--font-display)",
           fontWeight: 400,

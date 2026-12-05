@@ -133,6 +133,20 @@ export default function HeroSlot3D() {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      /* fitCanvas — the canvas must never be wider than its slot
+         (narrow-hero fix, 2026-12-05): the renderer is created
+         asynchronously, so its first size can be measured while the
+         layout is still settling; a canvas wider than its grid item
+         forces the column wider than the phone viewport and the coin
+         clips at the right edge. maxWidth + height auto keeps the
+         aspect ratio if the cap ever engages. */
+      const fitCanvas = () => {
+        if (!renderer) return;
+        renderer.domElement.style.maxWidth = "100%";
+        renderer.domElement.style.height = "auto";
+        renderer.domElement.style.display = "block";
+      };
+      fitCanvas();
       mount.appendChild(renderer.domElement);
 
       scene.add(new THREE.AmbientLight(0xfff6d8, 0.7));
@@ -182,6 +196,7 @@ export default function HeroSlot3D() {
         const w = mountRef.current.clientWidth || 360;
         const h = Math.min(380, Math.max(260, Math.round(w * 0.72)));
         renderer.setSize(w, h);
+        fitCanvas();
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
       });
@@ -214,5 +229,5 @@ export default function HeroSlot3D() {
     };
   }, []);
 
-  return <div ref={mountRef} aria-hidden="true" style={{ width: "100%", minHeight: 260 }} />;
+  return <div ref={mountRef} aria-hidden="true" style={{ width: "100%", minHeight: 260, minWidth: 0, overflow: "hidden" }} />;
 }

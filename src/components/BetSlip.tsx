@@ -139,6 +139,17 @@ export function SlipProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={ctx}>
       {children}
+      {/* Bottom clearance while the floating bet-slip button is shown
+          (390px audit, 2026-12-05): the FAB is fixed 84px from the
+          viewport bottom, above the mobile dock, and the last match
+          row's odds sat underneath it at the end of the list. This
+          spacer lifts the page end 72px so the last row scrolls fully
+          above the FAB band (76px main padding + 72px = 148px of
+          clearance vs the FAB's top edge at 136px). Same condition as
+          the FAB itself, so it never shows when the sheet is open. */}
+      {selections.length > 0 && !sheetOpen && (
+        <div aria-hidden="true" style={{ height: 72 }} />
+      )}
       {selections.length > 0 && !sheetOpen && (
         <button type="button" className="rg-slip-fab" onClick={() => setSheetOpen(true)} aria-label={`Open bet slip, ${selections.length} selections`}>
           Bet slip <span className="rg-slip-count">{selections.length}</span>

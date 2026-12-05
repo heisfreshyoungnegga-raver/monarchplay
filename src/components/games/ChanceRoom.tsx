@@ -865,12 +865,15 @@ function RouletteStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
       )}
       {/* Wheel — a real European wheel: wooden rim, ball track, 37
           coloured pockets in true wheel order with legible numbers,
-          and a centre cone showing the landed number. 300px across,
-          pocket numbers 14px so they read at a glance at normal
-          size. The whole wheel (pockets + ball + centre) spins
-          while a round is in flight; once it stops, the ball rests
-          on the track at the landed pocket. */}
-      <div style={{ display: "grid", placeItems: "center", marginTop: 20, minHeight: 310 }}>
+          and a centre cone showing the landed number. 300px across
+          on desktop (240px below 480px — see .mp-wheel-scale in
+          globals.css, so the whole wheel fits above the sticky stake
+          panel on a phone), pocket numbers 14px so they read at a
+          glance at normal size. The whole wheel (pockets + ball +
+          centre) spins while a round is in flight; once it stops,
+          the ball rests on the track at the landed pocket. */}
+      <div className="mp-wheel-wrap" style={{ display: "grid", placeItems: "center", marginTop: 20 }}>
+        <div className="mp-wheel-scale">
         <div
           style={{
             position: "relative",
@@ -981,6 +984,7 @@ function RouletteStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
               "·"
             )}
           </div>
+        </div>
         </div>
       </div>
       {outcome && revealed && num !== undefined && (

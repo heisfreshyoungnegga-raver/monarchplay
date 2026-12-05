@@ -129,6 +129,57 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* ---------- Royale Gold layout primitives ---------- */
 .rg-wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
 @media (min-width: 768px) { .rg-wrap { padding: 0 20px; } }
+
+/* ---------- Narrow header — 390px phones (2026-12-05 audit) ----------
+   The signed-in header overflowed at 390px: logo + wordmark (~190px)
+   + balance chip + Deposit + hamburger ≈ 540px in a 358px row, so
+   only a gold sliver of Deposit showed and the hamburger was pushed
+   off-screen — a signed-in phone user could not reach Deposit or the
+   menu at all. Below 480px the wordmark drops to the crown mark
+   alone, the coins part of the balance chip hides (cash stays), the
+   Deposit button tightens its padding (text + 44px tap height kept),
+   gaps shrink and the wrap padding drops to 12px. Signed-out header
+   (Join + hamburger) already fit and is unchanged in behaviour. */
+@media (max-width: 480px) {
+  .rg-wrap { padding: 0 12px; }
+  .mp-wordmark { display: none; }
+  .mp-balance-coins { display: none; }
+  .mp-deposit-btn { padding: 10px 12px !important; }
+  .mp-header-row { gap: 8px !important; }
+}
+
+/* ---------- Roulette wheel — narrow screens (2026-12-05 audit) ----------
+   The 300px wheel plus the sticky stake bar overlapped at 390px: the
+   bar pinned itself over the wheel's lower half and the bottom numbers
+   clipped mid-digit. Below 480px the wheel scales to 240px (0.8) and
+   its wrapper shrinks to match, so the whole wheel fits above the
+   stake panel. The scale sits on an outer wrapper, NOT on the element
+   carrying the mp-spin animation (the spin keyframe would overwrite
+   a transform on the same element). */
+.mp-wheel-wrap { min-height: 310px; }
+.mp-wheel-scale { width: 300px; height: 300px; flex: none; }
+@media (max-width: 480px) {
+  .mp-wheel-wrap { min-height: 248px; }
+  .mp-wheel-scale { transform: scale(0.8); }
+}
+
+/* ---------- Bottom-dock clearance (2026-12-05, 768px audit) ----------
+   The mobile dock's raised gold Play button stands ~78px tall, a hair
+   more than the 76px main bottom padding, so the last content could
+   sit under it — at 768px the FEATURED MATCHES heading landed half
+   under the dock at the initial scroll position. Below the lg
+   breakpoint the main gets 100px of bottom clearance and sections
+   carry scroll-margin-bottom so scroll landings stop above the dock.
+   Desktop is untouched (the dock is hidden there). Note: a fixed
+   bottom bar always covers the bottom ~78px of the viewport at any
+   scroll position, so a heading that lands exactly on the fold is
+   transiently half-covered and fully revealed by the first scroll —
+   the guaranteed fixes are end-of-page clearance and scroll
+   landings, not chasing a 20px fold coincidence. */
+@media (max-width: 1023px) {
+  .mp-main { padding-bottom: 100px !important; }
+  section { scroll-margin-bottom: 100px; }
+}
 .rg-block { padding: 28px 0 4px; }
 .sec-head { margin-bottom: 14px; }
 .sec-tag {

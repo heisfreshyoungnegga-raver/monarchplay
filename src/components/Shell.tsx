@@ -101,7 +101,7 @@ export default function Shell({ children }: { children: ReactNode }) {
     <SlipProvider>
       <div style={{ minHeight: "100dvh" }}>
         <header style={{ position: "sticky", top: 0, zIndex: 50, background: "var(--bg-header)", borderBottom: "1px solid var(--border)", backdropFilter: "blur(12px)", boxShadow: "0 8px 24px rgba(0,0,0,.5)" }}>
-          <div className="rg-wrap" style={{ display: "flex", alignItems: "center", gap: 16, minHeight: 60 }}>
+          <div className="rg-wrap mp-header-row" style={{ display: "flex", alignItems: "center", gap: 16, minHeight: 60 }}>
             <Link href="/" style={{ textDecoration: "none", flex: "none" }}><BrandLogo size={28} withWordmark /></Link>
 
             {/* Centre nav — desktop only */}
@@ -125,11 +125,14 @@ export default function Shell({ children }: { children: ReactNode }) {
               {me && (
                 <Link href="/wallet" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: 8, whiteSpace: "nowrap" }}>
                   <span style={{ fontWeight: 800, color: "var(--gold-text)", fontVariantNumeric: "tabular-nums", fontSize: 14 }}>GH₵ {me.cash.toFixed(2)}</span>
-                  <span style={{ fontWeight: 800, color: "var(--text-2)", fontVariantNumeric: "tabular-nums", fontSize: 13 }}>{me.coins.toLocaleString()} coins</span>
+                  {/* .mp-balance-coins — hidden below 480px (narrow-header
+                      fix, 2026-12-05): cash alone is enough on a phone,
+                      and the coins span is what pushed Deposit off-screen. */}
+                  <span className="mp-balance-coins" style={{ fontWeight: 800, color: "var(--text-2)", fontVariantNumeric: "tabular-nums", fontSize: 13 }}>{me.coins.toLocaleString()} coins</span>
                 </Link>
               )}
               {me ? (
-                <button type="button" className="btn-gold" style={{ minHeight: 44, padding: "10px 16px" }} onClick={() => setDepositOpen(true)}>Deposit</button>
+                <button type="button" className="btn-gold mp-deposit-btn" style={{ minHeight: 44, padding: "10px 16px" }} onClick={() => setDepositOpen(true)}>Deposit</button>
               ) : (
                 <>
                   <button type="button" className="btn-glass apx-hide-sm" style={{ minHeight: 44, padding: "10px 16px" }} onClick={() => openAuth("login")}>Login</button>
@@ -198,7 +201,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         </header>
 
         <main>
-          <div style={{ paddingBottom: 76 }} className="lg:pb-0">{children}</div>
+          <div style={{ paddingBottom: 76 }} className="lg:pb-0 mp-main">{children}</div>
         </main>
 
         <Dock />

@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { ok, toErrorResponse } from "@/lib/http";
 import { normalizeCode } from "@/lib/serialize";
 
-/** GET /api/referral/validate?code=MP-DEMO1 (public) — the deposit
+/** GET /api/referral/validate?code=ABC123 (public) — the deposit
  * modal shows the commission sentence, or hides it when null. */
 export async function GET(req: Request) {
   try {

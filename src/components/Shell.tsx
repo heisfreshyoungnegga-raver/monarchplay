@@ -29,9 +29,20 @@ const MENU_LINKS = [
   { href: "/wallet", label: "Wallet" },
   { href: "/account", label: "Account" },
   { href: "/settings", label: "Settings" },
-  { href: "/admin", label: "Admin" },
-  { href: "/owner", label: "Owner" },
 ];
+
+/**
+ * Staff links are appended only for staff roles — a plain user (or a
+ * signed-out visitor) must never see anything about admin (portal
+ * separation, 2026-12-05). `me` is null until /api/auth/me resolves,
+ * so the links stay hidden until the role is confirmed (fail closed).
+ * Owner implies admin: owners see both, admins see Admin only.
+ */
+function staffMenuLinks(role: string | undefined): { href: string; label: string }[] {
+  if (role === "owner") return [{ href: "/admin", label: "Admin" }, { href: "/owner", label: "Owner" }];
+  if (role === "admin") return [{ href: "/admin", label: "Admin" }];
+  return [];
+}
 
 /**
  * MonarchPlay shell — ROYALE GOLD: slim sticky header (60px, midnight,
@@ -117,7 +128,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           {/* Hamburger panel */}
           {menuOpen && (
             <nav aria-label="Menu" className="mp-pop-in" style={{ borderTop: "1px solid var(--border-soft)", padding: "8px 16px 12px" }}>
-              {MENU_LINKS.map((n) => {
+              {[...MENU_LINKS, ...staffMenuLinks(me?.role)].map((n) => {
                 const active = pathname === n.href || (n.href !== "/" && pathname.startsWith(n.href));
                 return (
                   <Link key={n.href} href={n.href} onClick={() => setMenuOpen(false)}

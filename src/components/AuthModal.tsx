@@ -114,7 +114,7 @@ export default function AuthModal({ open, mode, onClose, onSignedIn }: {
           <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 16 }}>
             <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <span className="micro-label">Referral code (optional)</span>
-              <input className="field apx-field" value={refCode} onChange={(e) => setRefCode(e.target.value.toUpperCase())} placeholder="MP-DEMO1" autoComplete="off" />
+              <input className="field apx-field" value={refCode} onChange={(e) => setRefCode(e.target.value.toUpperCase())} placeholder="e.g. ABC123" autoComplete="off" />
             </label>
             <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <span className="micro-label">Country</span>

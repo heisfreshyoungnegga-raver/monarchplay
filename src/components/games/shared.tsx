@@ -184,27 +184,28 @@ export function useBalance() {
 }
 
 /** One-line balance readout. Renders only what the API returned.
- * Signed out: a clean "Sign in…" line, never a hanging "…". While
- * auth is still resolving (signedIn null) nothing visible is shown
- * (a blank placeholder keeps the line height) — the "…" appears
- * only once auth has CONFIRMED a signed-in user and the balance is
- * still loading, where it is a genuine loading state. */
+ * Signed out: a clean "Sign in…" line, never a hanging "…". The
+ * signed-out text is also the DEFAULT while auth is still
+ * resolving (signedIn null): the old blank placeholder left a bare
+ * "Balance:" on first paint, with the text popping in only after
+ * /api/auth/me returned. Signed-out is the overwhelmingly common
+ * first-paint case, and a signed-in user's balance flips in the
+ * moment auth resolves — so the line reads in full from the first
+ * frame either way. The "…" appears only once auth has CONFIRMED
+ * a signed-in user and the balance is still loading, where it is
+ * a genuine loading state. */
 export function BalanceLine({ balance, currency, signedIn }: { balance: Balance | null; currency: Currency; signedIn?: boolean | null }) {
   return (
     <div style={{ fontSize: 13, color: "var(--text-2, var(--color-muted))", fontWeight: 700 }}>
       Balance:{" "}
-      {signedIn === false ? (
-        <span>Sign in to see your balance</span>
-      ) : balance === null ? (
-        signedIn === true ? (
-          "…"
-        ) : (
-          <span aria-hidden="true">&nbsp;</span>
-        )
-      ) : (
+      {balance !== null ? (
         <span style={{ color: "var(--text, var(--color-ice))" }}>
           {fmtAmount(currency === "coins" ? balance.coins : balance.cash, currency)}
         </span>
+      ) : signedIn === true ? (
+        "…"
+      ) : (
+        <span>Sign in to see your balance</span>
       )}
     </div>
   );

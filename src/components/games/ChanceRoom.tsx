@@ -772,6 +772,36 @@ STAGES["lucky-wheel"] = WheelStage;
 const ROULETTE_NUMBERS = Array.from({ length: 37 }, (_, i) => i);
 const RED_NUMS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
 
+/* True European wheel order — the real order of pockets around a
+   European wheel, so the wheel reads as genuine roulette (not a
+   0–36 ring in numeric order). Both variants use the full 0–36
+   set: drawRouletteBet in lib/play.ts draws 0–36 for mini and
+   royale alike (the lobby's "0–12" was the first row of the pick
+   grid, not the wheel's number set). */
+const EUROPEAN_ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+const POCKET_STEP = 360 / EUROPEAN_ORDER.length;
+
+function polar(cx: number, cy: number, r: number, deg: number): [number, number] {
+  const rad = (deg * Math.PI) / 180;
+  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+}
+
+/** Annular sector (one pocket) from angle a0 to a1, outer radius
+ * rOuter, inner radius rInner. */
+function wedgePath(cx: number, cy: number, rOuter: number, rInner: number, a0: number, a1: number): string {
+  const [x0, y0] = polar(cx, cy, rOuter, a0);
+  const [x1, y1] = polar(cx, cy, rOuter, a1);
+  const [x2, y2] = polar(cx, cy, rInner, a1);
+  const [x3, y3] = polar(cx, cy, rInner, a0);
+  const f = (v: number) => v.toFixed(2);
+  return `M ${f(x0)} ${f(y0)} A ${rOuter} ${rOuter} 0 0 1 ${f(x1)} ${f(y1)} L ${f(x2)} ${f(y2)} A ${rInner} ${rInner} 0 0 0 ${f(x3)} ${f(y3)} Z`;
+}
+
+/** Start angle (degrees, 0 = east, -90 = top) of a pocket. */
+function pocketAngle(n: number): number {
+  return (EUROPEAN_ORDER.indexOf(n) / EUROPEAN_ORDER.length) * 360 - 90;
+}
+
 function RouletteStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
   const r = outcome?.result ?? {};
   const num = asNumber(pick(r, ["number", "landed", "result"]));
@@ -822,35 +852,58 @@ function RouletteStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
           })}
         </div>
       )}
-      {/* Wheel — a numbered ring (0–36, European colours) around a
-          small centre pocket, so it reads as a roulette wheel before
-          play instead of a plain circle with a dot. The wheel is
-          220px across with ~11px ring numbers so it is legible at a
-          glance; the centre disc is small so the numbered ring
-          dominates. The ring spins with the centre while a round is
-          in flight. */}
-      <div style={{ display: "grid", placeItems: "center", marginTop: 20, minHeight: 230 }}>
+      {/* Wheel — a real European wheel: wooden rim, ball track, 37
+          coloured pockets in true wheel order with legible numbers,
+          and a centre cone showing the landed number. 300px across,
+          pocket numbers 14px so they read at a glance at normal
+          size. The whole wheel (pockets + ball + centre) spins
+          while a round is in flight; once it stops, the ball rests
+          on the track at the landed pocket. */}
+      <div style={{ display: "grid", placeItems: "center", marginTop: 20, minHeight: 310 }}>
         <div
           style={{
             position: "relative",
-            width: 220,
-            height: 220,
+            width: 300,
+            height: 300,
             animation: spinning ? "mp-spin 1.1s linear" : undefined,
           }}
         >
           <svg
-            width="220"
-            height="220"
-            viewBox="0 0 220 220"
+            width="300"
+            height="300"
+            viewBox="0 0 300 300"
             aria-hidden="true"
             style={{ position: "absolute", inset: 0, fontFamily: "var(--font-body)" }}
           >
-            {ROULETTE_NUMBERS.map((n) => {
-              const angle = (n / ROULETTE_NUMBERS.length) * 360 - 90;
-              const rad = (angle * Math.PI) / 180;
-              const x = 110 + 96 * Math.cos(rad);
-              const y = 110 + 96 * Math.sin(rad);
-              const fill = n === 0 ? "#3ED97E" : RED_NUMS.has(n) ? "#FF8A80" : "#FFF6D8";
+            <defs>
+              <radialGradient id="roulette-rim" cx="50%" cy="38%" r="75%">
+                <stop offset="0%" stopColor="#5a3a20" />
+                <stop offset="70%" stopColor="#33200f" />
+                <stop offset="100%" stopColor="#1d1006" />
+              </radialGradient>
+              <radialGradient id="roulette-cone" cx="50%" cy="42%" r="65%">
+                <stop offset="0%" stopColor="#2b3358" />
+                <stop offset="100%" stopColor="#10142a" />
+              </radialGradient>
+            </defs>
+            {/* Wooden rim */}
+            <circle cx="150" cy="150" r="150" fill="url(#roulette-rim)" />
+            <circle cx="150" cy="150" r="150" fill="none" stroke="#0a0c18" strokeWidth="1" />
+            {/* Ball track */}
+            <circle cx="150" cy="150" r="140" fill="#1b2340" />
+            <circle cx="150" cy="150" r="140" fill="none" stroke="#F2C230" strokeOpacity="0.55" strokeWidth="1.5" />
+            {/* Pockets in true European order */}
+            {EUROPEAN_ORDER.map((n, i) => {
+              const a0 = i * POCKET_STEP - 90;
+              const a1 = a0 + POCKET_STEP;
+              const fill = n === 0 ? "#1e7a46" : RED_NUMS.has(n) ? "#b3272e" : "#141828";
+              return <path key={n} d={wedgePath(150, 150, 124, 76, a0, a1)} fill={fill} stroke="#070812" strokeWidth="1" />;
+            })}
+            <circle cx="150" cy="150" r="124" fill="none" stroke="#F2C230" strokeOpacity="0.45" strokeWidth="1" />
+            {/* Pocket numbers, radial, legible at a glance */}
+            {EUROPEAN_ORDER.map((n) => {
+              const angle = pocketAngle(n) + POCKET_STEP / 2;
+              const [x, y] = polar(150, 150, 100, angle);
               return (
                 <text
                   key={n}
@@ -858,15 +911,29 @@ function RouletteStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
                   y={y}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fontSize="11.5"
+                  fontSize="14"
                   fontWeight="800"
-                  fill={fill}
+                  fill="#FFF6D8"
                   transform={`rotate(${angle + 90} ${x} ${y})`}
                 >
                   {n}
                 </text>
               );
             })}
+            {/* Centre cone */}
+            <circle cx="150" cy="150" r="76" fill="url(#roulette-cone)" />
+            <circle cx="150" cy="150" r="76" fill="none" stroke="#F2C230" strokeOpacity="0.6" strokeWidth="1.5" />
+            {/* Ball on the track at the landed pocket, once revealed */}
+            {outcome && revealed && num !== undefined && (() => {
+              const [bx, by] = polar(150, 150, 132, pocketAngle(num) + POCKET_STEP / 2);
+              return (
+                <g>
+                  <circle cx={bx + 1.5} cy={by + 2} r="6.5" fill="#000000" opacity="0.45" />
+                  <circle cx={bx} cy={by} r="6.5" fill="#ffffff" />
+                  <circle cx={bx - 2} cy={by - 2} r="2" fill="#dfe6ff" />
+                </g>
+              );
+            })()}
           </svg>
           <div
             style={{
@@ -874,15 +941,15 @@ function RouletteStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
               left: "50%",
               top: "50%",
               transform: "translate(-50%, -50%)",
-              width: 64,
-              height: 64,
+              width: 116,
+              height: 116,
               borderRadius: "50%",
               border: "3px solid var(--gold, var(--color-gold))",
               background: "var(--bg-card, var(--color-steel))",
               display: "grid",
               placeItems: "center",
               fontFamily: "var(--font-display)",
-              fontSize: 28,
+              fontSize: 40,
               fontWeight: 800,
               color:
                 num !== undefined && RED_NUMS.has(num)

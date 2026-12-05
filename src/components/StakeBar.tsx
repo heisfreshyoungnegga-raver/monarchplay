@@ -76,16 +76,15 @@ export default function StakeBar({
         <span className="micro-label">Your stake</span>
         <span style={{ fontSize: 13, color: "var(--text-2, var(--color-muted))", fontWeight: 700 }}>
           Balance:{" "}
-          {signedIn === false ? (
-            <span>Sign in to see your balance</span>
-          ) : balance === null ? (
-            signedIn === true ? (
-              "…"
-            ) : (
-              <span aria-hidden="true">&nbsp;</span>
-            )
-          ) : (
+          {balance !== null ? (
             <span style={{ color: "var(--text, var(--color-ice))" }}>{fmtAmount(balance, currency)}</span>
+          ) : signedIn === true ? (
+            "…"
+          ) : (
+            /* Signed-out text is the default while auth resolves:
+               the old blank placeholder left a bare "Balance:" on
+               first paint until /api/auth/me returned. */
+            <span>Sign in to see your balance</span>
           )}
         </span>
       </div>

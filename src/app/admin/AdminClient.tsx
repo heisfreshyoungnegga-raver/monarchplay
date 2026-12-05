@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { fetchMatches, type SportsMatch } from "@/components/sports/api";
 import AdminCommission from "./AdminCommission";
 
-interface Attention { withdrawals: { pending: number; held: number; awaitingOwner: number; actionable: number }; kycPending: number; openTickets: number; fraud: { userId: string; name: string; payouts: number; deposits: number; ratio: number; level: string }[] }
+interface Attention { withdrawals: { pending: number; held: number; awaitingOwner: number; actionable: number }; kycPending: number; tickets: { open: number; answered: number; needingAttention: number }; fraud: { high: number; medium: number } }
 interface Withdrawal { id: string; userId: string; amount: number; currency: string; method: string; status: string; createdAt: string; user: { name: string; email: string } }
 interface Player { id: string; name: string; email: string; cashBalance: number; coins: number; createdAt: string }
 interface Ticket { id: string; subject: string; status: string; createdAt: string; messages: { id: string; body: string; sender: string }[] }
@@ -128,8 +128,8 @@ function StaffAdminClient() {
     ? [
         { label: "Withdrawals to review", value: String(attention.withdrawals.actionable), sub: `${attention.withdrawals.awaitingOwner} awaiting owner`, go: "withdrawals" },
         { label: "KYC pending", value: String(attention.kycPending), go: "kyc" },
-        { label: "Open tickets", value: String(attention.openTickets), go: "tickets" },
-        { label: "Fraud flags (7d)", value: String(attention.fraud.length) },
+        { label: "Open tickets", value: String(attention.tickets.open), go: "tickets" },
+        { label: "Fraud flags (7d)", value: String(attention.fraud.high + attention.fraud.medium), sub: `${attention.fraud.high} high · ${attention.fraud.medium} medium` },
       ]
     : [];
 
@@ -155,7 +155,7 @@ function StaffAdminClient() {
             const inner = (
               <>
                 <div className="micro-label">{c.label}</div>
-                <strong style={{ fontSize: 22, fontVariantNumeric: "tabular-nums", display: "block", marginTop: 4, color: c.label.startsWith("Fraud") && attention.fraud.length ? "var(--lose, var(--color-lose))" : "inherit" }}>
+                <strong style={{ fontSize: 22, fontVariantNumeric: "tabular-nums", display: "block", marginTop: 4, color: c.label.startsWith("Fraud") && (attention.fraud.high + attention.fraud.medium) ? "var(--lose, var(--color-lose))" : "inherit" }}>
                   {c.value}
                 </strong>
                 {c.sub && <div style={{ fontSize: 12, color: "var(--text-2, var(--color-muted))" }}>{c.sub}</div>}
@@ -177,12 +177,12 @@ function StaffAdminClient() {
           })}
         </section>
       )}
-      {attention?.fraud.length ? (
+      {attention && (attention.fraud.high + attention.fraud.medium) > 0 && (
         <section className="card apx-card" style={{ padding: 16, marginBottom: 20, borderColor: "var(--lose, var(--color-lose))" }}>
           <strong>Fraud watch — payouts far above deposits (7 days)</strong>
-          {attention.fraud.map((f) => <p key={f.userId} style={{ margin: "8px 0 0", fontSize: 14 }}><span className={`mp-pill mp-pill-${f.level === "high" ? "live" : "gold"}`}>{f.level}</span> {f.name} — paid out GH₵ {f.payouts.toFixed(2)} on GH₵ {f.deposits.toFixed(2)} deposited ({f.ratio.toFixed(1)}×)</p>)}
+          <p style={{ margin: "8px 0 0", fontSize: 14 }}>{attention.fraud.high + attention.fraud.medium} player{attention.fraud.high + attention.fraud.medium === 1 ? "" : "s"} flagged — {attention.fraud.high} high, {attention.fraud.medium} medium. The attention feed carries counts only, not per-player detail.</p>
         </section>
-      ) : null}
+      )}
       {msg && <p role="status" style={{ color: "var(--gold-text, var(--gold-2, var(--color-gold-2)))", fontSize: 14 }}>{msg}</p>}
 
       <div className="apx-tabs" role="tablist" aria-label="Admin sections" style={{ display: "flex", gap: 4, marginBottom: 16, borderBottom: "1px solid var(--border-soft, var(--color-line-soft))", overflowX: "auto" }}>

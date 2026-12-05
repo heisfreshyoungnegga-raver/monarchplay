@@ -180,6 +180,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .mp-main { padding-bottom: 100px !important; }
   section { scroll-margin-bottom: 100px; }
 }
+/* Bet-slip bar clearance (390px FAB fix, 2026-12-05): while the slip
+   bar shows, the fixed chrome stack is dock (~58px) + bar (52px) +
+   safe-area (up to ~34px) ≈ 144px tall, so the page needs 148px of
+   bottom clearance or the last content would sit under it at the
+   end of the page. BetSlip.tsx toggles .mp-has-slip on <body> only
+   while the bar exists, so no-selection pages keep 100px exactly. */
+@media (max-width: 1023px) {
+  .mp-has-slip .mp-main { padding-bottom: 148px !important; }
+  .mp-has-slip section { scroll-margin-bottom: 148px; }
+}
 .rg-block { padding: 28px 0 4px; }
 .sec-head { margin-bottom: 14px; }
 .sec-tag {
@@ -391,6 +401,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   font-weight: 800; font-size: 15px; cursor: pointer; box-shadow: 0 8px 20px rgba(242, 194, 48, 0.4);
 }
 @media (min-width: 1024px) { .rg-slip-fab { bottom: 24px; } }
+/* Mobile: the floating pill is gone — the bet-slip button lives in
+   the fixed bottom dock as a full-width bar (Dock.tsx). The pill
+   floated 84px up, right where match rows enter the viewport while
+   scrolling, and covered the last rows' X and 2 odds buttons
+   (390px re-check, 2026-12-05). Desktop keeps the pill. */
+@media (max-width: 1023px) { .rg-slip-fab { display: none; } }
 .rg-slip-fab .rg-slip-count {
   min-width: 22px; height: 22px; border-radius: 999px; background: #070812; color: #ffd964;
   display: grid; place-items: center; font-size: 12px; padding: 0 5px;

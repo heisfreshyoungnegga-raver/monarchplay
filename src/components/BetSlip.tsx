@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useToast } from "./Toasts";
 import {
@@ -25,6 +25,7 @@ interface SlipCtx {
   clear: () => void;
   isPicked: (matchId: string, pick: Pick) => boolean;
   openSlip: () => void;
+  sheetOpen: boolean;
 }
 
 const Ctx = createContext<SlipCtx | null>(null);
@@ -84,9 +85,21 @@ export function SlipProvider({ children }: { children: ReactNode }) {
   const openSlip = useCallback(() => setSheetOpen(true), []);
 
   const ctx = useMemo<SlipCtx>(
-    () => ({ selections, toggle, loadSelections, remove, clear, isPicked, openSlip }),
-    [selections, toggle, loadSelections, remove, clear, isPicked, openSlip],
+    () => ({ selections, toggle, loadSelections, remove, clear, isPicked, openSlip, sheetOpen }),
+    [selections, toggle, loadSelections, remove, clear, isPicked, openSlip, sheetOpen],
   );
+
+  /* Mobile slip bar lives in the fixed bottom dock (see Dock.tsx):
+   * while it is shown the page needs clearance for the whole chrome
+   * stack (dock ~58px + bar 52px + safe-area) or the last content
+   * would sit under it at the end of the page. Toggle a body class
+   * so the CSS can raise .mp-main's bottom padding only while the
+   * bar exists — no-selection pages keep their 100px exactly. */
+  useEffect(() => {
+    const on = selections.length > 0 && !sheetOpen;
+    document.body.classList.toggle("mp-has-slip", on);
+    return () => { document.body.classList.remove("mp-has-slip"); };
+  }, [selections.length, sheetOpen]);
 
   const n = selections.length;
   const stakeNum = Number(stake) || 0;
@@ -139,17 +152,22 @@ export function SlipProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={ctx}>
       {children}
-      {/* Bottom clearance while the floating bet-slip button is shown
-          (390px audit, 2026-12-05): the FAB is fixed 84px from the
-          viewport bottom, above the mobile dock, and the last match
-          row's odds sat underneath it at the end of the list. This
-          spacer lifts the page end 72px so the last row scrolls fully
-          above the FAB band (76px main padding + 72px = 148px of
-          clearance vs the FAB's top edge at 136px). Same condition as
-          the FAB itself, so it never shows when the sheet is open. */}
-      {selections.length > 0 && !sheetOpen && (
-        <div aria-hidden="true" style={{ height: 72 }} />
-      )}
+      {/* Bet-slip button — DESKTOP ONLY (floating pill, bottom 24px).
+          On mobile the button lives in the fixed bottom dock as a
+          full-width bar (Dock.tsx), not floating over the content.
+          WHY (390px re-check, 2026-12-05): the mobile pill floated
+          84px up, right where match rows enter the viewport while
+          scrolling, so the last rows' X and 2 buttons sat under it.
+          The earlier 72px end-of-page spacer could not fix that: it
+          renders AFTER the ~700px footer, so it only cleared the
+          document end — the only clearance directly below the last
+          row was the sports page's own 96px padding, less than the
+          pill band's 136px top edge. A fixed pill over a scrolling
+          list will always cover rows at some scroll position; the
+          only robust place for it on a phone is the reserved bottom
+          chrome band, which content already slides under (the dock)
+          and which the page bottom padding already clears at the
+          end of the page. The pill stays for desktop (dock hidden). */}
       {selections.length > 0 && !sheetOpen && (
         <button type="button" className="rg-slip-fab" onClick={() => setSheetOpen(true)} aria-label={`Open bet slip, ${selections.length} selections`}>
           Bet slip <span className="rg-slip-count">{selections.length}</span>

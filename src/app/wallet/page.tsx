@@ -105,7 +105,12 @@ export default function WalletPage() {
           Wallet
         </h1>
       </div>
-      {loading && <p style={{ color: "var(--text-2, var(--color-muted))" }}>Loading your wallet…</p>}
+      {loading && (
+        <div aria-hidden="true">
+          <div className="mp-skeleton" style={{ height: 120, marginBottom: 12 }} />
+          <div className="mp-skeleton" style={{ height: 84 }} />
+        </div>
+      )}
       {error && <p className="field-error">{error}</p>}
 
       {/* Cash + coins */}

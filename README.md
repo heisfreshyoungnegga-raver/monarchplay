@@ -33,6 +33,11 @@ npm run dev                 # http://localhost:3000
 Demo accounts (seeded): owner `owner@monarchplay.com` / `owner123`,
 admin `admin@monarchplay.com` / `admin123` (10% commission, code `MP-DEMO1`).
 
+First-account rule (live): the seeded accounts above are deleted from the
+live database, so the first person to register on the live site is created
+as role `owner` — admin + super admin, opening `/admin` and `/owner` with
+those same credentials. Every later signup is role `user`.
+
 ## Local database (this VM has no Postgres)
 Same SQLite stand-in pattern as Royale Gold (dev only, never production):
 ```bash

@@ -145,7 +145,7 @@ export default function TriviaRoom({ minStake }: RoomProps) {
           padding: 16,
         }}
       >
-        <BalanceLine balance={balance} currency="coins" />
+        <BalanceLine balance={balance} currency="coins" signedIn={signedIn} />
         {!questions && !loading && (
           <div style={{ textAlign: "center", padding: "48px 12px", color: "var(--text-2, var(--color-muted))", fontSize: 14, lineHeight: 1.7 }}>
             10 questions, 15 seconds each. 7 correct pays 10 coins, 9 pays 15, all 10 pays 25.
@@ -215,6 +215,11 @@ export default function TriviaRoom({ minStake }: RoomProps) {
         <ResultBanner won={result.payout > 0} multiplier={stake > 0 ? result.payout / stake : 0} payout={result.payout} stake={stake} currency="coins" detail={`${result.score} correct`} />
       )}
       <ErrorNote message={error} />
+      {/* Helper line lives ABOVE the sticky StakeBar: below it, the line
+          scrolled under the bar and only its top half showed. */}
+      <p style={{ fontSize: 12, color: "var(--text-3, var(--color-muted-2))", margin: "12px 0 0", textAlign: "center" }}>
+        Entry {fmtAmount(stake, "coins")} · {questions ? "answering…" : "press Start trivia to begin"}
+      </p>
 
       <StakeBar
         currency="coins"
@@ -235,9 +240,6 @@ export default function TriviaRoom({ minStake }: RoomProps) {
         minStake={minStake}
         signedIn={signedIn}
       />
-      <p style={{ fontSize: 12, color: "var(--text-3, var(--color-muted-2))", marginTop: 8, textAlign: "center" }}>
-        Entry {fmtAmount(stake, "coins")} · {questions ? "answering…" : "press Start trivia to begin"}
-      </p>
     </div>
   );
 }

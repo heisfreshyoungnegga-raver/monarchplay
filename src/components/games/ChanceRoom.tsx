@@ -170,7 +170,7 @@ export default function ChanceRoom({ game, minStake }: RoomProps) {
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <BalanceLine balance={balance} currency={game.currency} />
+          <BalanceLine balance={balance} currency={game.currency} signedIn={signedIn} />
           {outcome && (
             <span style={{ fontSize: 13, fontWeight: 800, color: outcome.won ? "var(--win, var(--color-win))" : "var(--lose, var(--color-lose))" }}>
               Last: {outcome.won ? `+${fmtAmount(outcome.payout, game.currency)}` : "lost"} · {fmtMult(outcome.multiplier)}
@@ -822,35 +822,81 @@ function RouletteStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
           })}
         </div>
       )}
-      <div style={{ display: "grid", placeItems: "center", marginTop: 20, minHeight: 110 }}>
+      {/* Wheel — a numbered ring (0–36, European colours) around the
+          centre pocket, so it reads as a roulette wheel before play
+          instead of a plain circle with a dot. The ring spins with the
+          centre while a round is in flight. */}
+      <div style={{ display: "grid", placeItems: "center", marginTop: 20, minHeight: 150 }}>
         <div
           style={{
-            width: 96,
-            height: 96,
-            borderRadius: "50%",
-            border: "3px solid var(--gold, var(--color-gold))",
-            background: "var(--bg-card, var(--color-steel))",
-            display: "grid",
-            placeItems: "center",
-            fontFamily: "var(--font-display)",
-            fontSize: 34,
-            fontWeight: 800,
-            color:
-              num !== undefined && RED_NUMS.has(num)
-                ? "var(--live, var(--color-live))"
-                : num === 0
-                  ? "var(--win, var(--color-win))"
-                  : "var(--text, var(--color-ice))",
+            position: "relative",
+            width: 150,
+            height: 150,
             animation: spinning ? "mp-spin 1.1s linear" : undefined,
           }}
         >
-          {spinning ? (
-            <CyclingText values={ROULETTE_NUMBERS} active final={num ?? 0} />
-          ) : outcome && num !== undefined ? (
-            num
-          ) : (
-            "·"
-          )}
+          <svg
+            width="150"
+            height="150"
+            viewBox="0 0 150 150"
+            aria-hidden="true"
+            style={{ position: "absolute", inset: 0, fontFamily: "var(--font-body)" }}
+          >
+            {ROULETTE_NUMBERS.map((n) => {
+              const angle = (n / ROULETTE_NUMBERS.length) * 360 - 90;
+              const rad = (angle * Math.PI) / 180;
+              const x = 75 + 67 * Math.cos(rad);
+              const y = 75 + 67 * Math.sin(rad);
+              const fill = n === 0 ? "#3ED97E" : RED_NUMS.has(n) ? "#FF8A80" : "#FFF6D8";
+              return (
+                <text
+                  key={n}
+                  x={x}
+                  y={y}
+                  textAnchor="middle"
+                  dominantBaseline="central"
+                  fontSize="8.5"
+                  fontWeight="800"
+                  fill={fill}
+                  transform={`rotate(${angle + 90} ${x} ${y})`}
+                >
+                  {n}
+                </text>
+              );
+            })}
+          </svg>
+          <div
+            style={{
+              position: "absolute",
+              left: "50%",
+              top: "50%",
+              transform: "translate(-50%, -50%)",
+              width: 96,
+              height: 96,
+              borderRadius: "50%",
+              border: "3px solid var(--gold, var(--color-gold))",
+              background: "var(--bg-card, var(--color-steel))",
+              display: "grid",
+              placeItems: "center",
+              fontFamily: "var(--font-display)",
+              fontSize: 34,
+              fontWeight: 800,
+              color:
+                num !== undefined && RED_NUMS.has(num)
+                  ? "var(--live, var(--color-live))"
+                  : num === 0
+                    ? "var(--win, var(--color-win))"
+                    : "var(--text, var(--color-ice))",
+            }}
+          >
+            {spinning ? (
+              <CyclingText values={ROULETTE_NUMBERS} active final={num ?? 0} />
+            ) : outcome && num !== undefined ? (
+              num
+            ) : (
+              "·"
+            )}
+          </div>
         </div>
       </div>
       {outcome && revealed && num !== undefined && (

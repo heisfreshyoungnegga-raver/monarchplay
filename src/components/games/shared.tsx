@@ -183,12 +183,16 @@ export function useBalance() {
   return { balance, applyBalance: apply, signedIn };
 }
 
-/** One-line balance readout. Renders only what the API returned. */
-export function BalanceLine({ balance, currency }: { balance: Balance | null; currency: Currency }) {
+/** One-line balance readout. Renders only what the API returned.
+ * Signed out: a clean "Sign in…" line, never a hanging "…". While
+ * auth is still resolving (signedIn null) the "…" is correct. */
+export function BalanceLine({ balance, currency, signedIn }: { balance: Balance | null; currency: Currency; signedIn?: boolean | null }) {
   return (
     <div style={{ fontSize: 13, color: "var(--text-2, var(--color-muted))", fontWeight: 700 }}>
       Balance:{" "}
-      {balance === null ? (
+      {signedIn === false ? (
+        <span>Sign in to see your balance</span>
+      ) : balance === null ? (
         "…"
       ) : (
         <span style={{ color: "var(--text, var(--color-ice))" }}>

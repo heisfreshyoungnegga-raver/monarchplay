@@ -335,7 +335,7 @@ export default function CrashRoom({ game, minStake }: RoomProps) {
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 12 }}>
-        <BalanceLine balance={balance} currency="cash" />
+        <BalanceLine balance={balance} currency="cash" signedIn={signedIn} />
         {flying && (
           <span style={{ fontSize: 13, fontWeight: 800, color: "var(--gold-2, var(--color-gold-2))" }}>
             Cash out: {fmtAmount(cashoutValue, "cash")}

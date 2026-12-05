@@ -57,7 +57,11 @@ export default function SportsPage() {
       </div>
 
       {!loaded ? (
-        <p style={{ color: "var(--text-2)" }}>Loading matches…</p>
+        <div aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="mp-skeleton" style={{ height: 118, marginBottom: 12 }} />
+          ))}
+        </div>
       ) : shown.length === 0 ? (
         <EmptyMatches
           title="No matches to show"

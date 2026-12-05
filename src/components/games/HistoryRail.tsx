@@ -27,10 +27,22 @@ export default function HistoryRail() {
 
   useEffect(() => {
     let cancelled = false;
+    let settled = false;
+    // Signed-out history is always empty (the API returns [] with no
+    // session), so a slow/hung fetch must never sit on "Loading…"
+    // forever: after 8s show the honest empty state. If the real
+    // fetch lands later it still overwrites with real rows.
+    const timer = setTimeout(() => {
+      if (!cancelled && !settled) {
+        settled = true;
+        setRows([]);
+      }
+    }, 8000);
     fetch("/api/games/history?limit=10")
       .then((r) => r.json())
       .then((d) => {
         if (cancelled) return;
+        settled = true;
         if (Array.isArray(d.history)) {
           setRows(
             d.history.map((h: Record<string, unknown>, i: number) => ({
@@ -59,10 +71,14 @@ export default function HistoryRail() {
         }
       })
       .catch(() => {
-        if (!cancelled) setFailed(true);
+        if (!cancelled) {
+          settled = true;
+          setFailed(true);
+        }
       });
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, []);
 

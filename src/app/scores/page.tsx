@@ -37,7 +37,11 @@ export default function ScoresPage() {
       <p style={{ margin: "8px 0 18px", color: "var(--text-2)", fontSize: 14 }}>Final scores from finished matches.</p>
 
       {!loaded ? (
-        <p style={{ color: "var(--text-2)" }}>Loading scores…</p>
+        <div aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="mp-skeleton" style={{ height: 118, marginBottom: 12 }} />
+          ))}
+        </div>
       ) : matches.length === 0 ? (
         <EmptyMatches title="No results yet" body="No matches have finished in this window. Live matches are on the live page." href="/live" />
       ) : (

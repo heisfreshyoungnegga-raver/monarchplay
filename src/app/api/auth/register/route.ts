@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { createSession, setSessionCookie, SESSION_USER_SELECT } from "@/lib/auth";
 import { fail, ok, readJson, toErrorResponse } from "@/lib/http";
@@ -11,6 +12,9 @@ import { rateLimit } from "@/lib/rate-limit";
  * GH₵ 0.00 cash, 1000 SIM, 5 coins; a valid referral code adds exactly
  * 5 more (10 total), one redemption per user ever. Country (GH | NG) is
  * picked at register and the fiat derived from it is IMMUTABLE after.
+ * First-account rule: if no user with role 'owner' exists yet, the new
+ * account is created as owner (admin + super admin — owner is the top
+ * role and opens /admin and /owner); every later signup is role 'user'.
  */
 export async function POST(req: Request) {
   try {
@@ -43,9 +47,13 @@ export async function POST(req: Request) {
 
     const passwordHash = await bcrypt.hash(password, 10);
     const created = await prisma.$transaction(async (tx) => {
+      // First-account rule: serialise concurrent first signups with an
+      // advisory lock so two accounts can never both see "no owner yet".
+      await tx.$executeRaw(Prisma.sql`SELECT pg_advisory_xact_lock(20261205)`);
+      const ownerExists = await tx.user.findFirst({ where: { role: "owner" }, select: { id: true } });
       const user = await tx.user.create({
         data: {
-          name, email, phone: null, passwordHash, role: "user", country, currency,
+          name, email, phone: null, passwordHash, role: ownerExists ? "user" : "owner", country, currency,
           cashBalance: 0, simBalance: 1000, coins: codeRow ? 10 : 5,
           referredByAdminId: codeRow?.adminId ?? null, referralCodeUsed: refCode,
         },
@@ -74,7 +82,7 @@ export async function POST(req: Request) {
         });
       }
     } catch { /* promotions are best-effort */ }
-    await setSessionCookie(await createSession(created.id, "user"));
+    await setSessionCookie(await createSession(created.id, created.role));
     return ok({ user: publicUser(created), referredBonusCoins: codeRow ? 5 : 0 }, 201);
   } catch (err) {
     return toErrorResponse(err);

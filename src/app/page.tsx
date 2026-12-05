@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Hero from "@/components/Hero";
+import Reveal from "@/components/Reveal";
 import GameTile from "@/components/GameTile";
 import { MatchCard } from "@/components/sports/MatchBits";
 import { fetchMatches, type SportsMatch } from "@/components/sports/api";
@@ -52,6 +53,7 @@ function Row({ title, tag, games, href }: { title: string; tag: string; games: t
   const rail = useRef<HTMLDivElement>(null);
   if (games.length === 0) return null;
   return (
+    <Reveal>
     <section className="rg-block">
       <div className="rg-wrap">
         <div className="sec-head sec-head-row">
@@ -74,6 +76,7 @@ function Row({ title, tag, games, href }: { title: string; tag: string; games: t
         </div>
       </div>
     </section>
+    </Reveal>
   );
 }
 
@@ -160,6 +163,7 @@ export default function HomePage() {
       )}
 
       {/* Quick actions */}
+      <Reveal>
       <section className="rg-wrap" style={{ marginTop: 20 }}>
         <div className="card" style={{ padding: "6px 8px" }}>
           <div className="apx-quick">
@@ -172,8 +176,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </Reveal>
 
       {/* Featured matches — real feed only */}
+      <Reveal>
       <section className="rg-block">
         <div className="rg-wrap">
           <div className="sec-head sec-head-row">
@@ -184,7 +190,11 @@ export default function HomePage() {
             <Link href="/sports" className="sec-more">All matches →</Link>
           </div>
           {!featuredLoaded ? (
-            <p style={{ color: "var(--text-2)", fontSize: 14 }}>Loading matches…</p>
+            <div className="rg-rail" aria-hidden="true">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="mp-skeleton" style={{ width: "min(78vw,300px)", height: 132, flex: "none" }} />
+              ))}
+            </div>
           ) : featured.length === 0 ? (
             <div className="card" style={{ padding: 20 }}>
               <p style={{ margin: 0, color: "var(--text-2)", fontSize: 14 }}>No featured matches right now — the full list is on the sports page.</p>
@@ -197,8 +207,10 @@ export default function HomePage() {
           )}
         </div>
       </section>
+      </Reveal>
 
       {/* All the games — fchip filters + grid */}
+      <Reveal>
       <section className="rg-block" id="games">
         <div className="rg-wrap">
           <div className="sec-head">
@@ -229,6 +241,7 @@ export default function HomePage() {
           )}
         </div>
       </section>
+      </Reveal>
 
       <Row title="MonarchPlay Originals" tag="House games" games={originals} href="/games?filter=crash" />
       <Row title="New games" tag="Fresh on the floor" games={newGames} href="/games" />
@@ -238,6 +251,7 @@ export default function HomePage() {
       <Row title="Arcade" tag="Quick play" games={arcade} href="/games?filter=arcade" />
 
       {/* Promotions — real offer only; the welcome offer is still blank */}
+      <Reveal>
       <section className="rg-block" id="promos">
         <div className="rg-wrap">
           <div className="sec-head">
@@ -253,8 +267,10 @@ export default function HomePage() {
           </article>
         </div>
       </section>
+      </Reveal>
 
       {/* Top players + live wins — real data only */}
+      <Reveal>
       <section className="rg-block" id="top-players">
         <div className="rg-wrap">
           <div className="sec-head">
@@ -299,8 +315,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </Reveal>
 
       {/* How it works */}
+      <Reveal>
       <section className="rg-block" id="how">
         <div className="rg-wrap">
           <div className="sec-head">
@@ -322,8 +340,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </Reveal>
 
       {/* Responsible play — one line */}
+      <Reveal>
       <section className="rg-block">
         <div className="rg-wrap">
           <div className="card" style={{ padding: 18, display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
@@ -336,6 +356,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </Reveal>
     </div>
   );
 }

@@ -116,7 +116,7 @@ export default function Shell({ children }: { children: ReactNode }) {
 
           {/* Hamburger panel */}
           {menuOpen && (
-            <nav aria-label="Menu" style={{ borderTop: "1px solid var(--border-soft)", padding: "8px 16px 12px" }}>
+            <nav aria-label="Menu" className="mp-pop-in" style={{ borderTop: "1px solid var(--border-soft)", padding: "8px 16px 12px" }}>
               {MENU_LINKS.map((n) => {
                 const active = pathname === n.href || (n.href !== "/" && pathname.startsWith(n.href));
                 return (
@@ -133,7 +133,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           {searchOpen && (
             <div style={{ position: "absolute", top: "100%", left: 0, right: 0, zIndex: 60 }}>
               <div className="rg-wrap" style={{ paddingTop: 8, paddingBottom: 12 }}>
-                <div className="apx-card" style={{ padding: 12 }}>
+                <div className="apx-card mp-pop-in" style={{ padding: 12 }}>
                   <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search 46 games…" aria-label="Search games"
                     style={{ width: "100%", background: "var(--field-bg)", border: "1px solid var(--border)", borderRadius: 10, color: "var(--text)", padding: "10px 12px", font: "inherit", fontSize: 16, outline: "none" }} />
                   {q.trim() !== "" && (

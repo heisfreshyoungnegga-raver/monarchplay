@@ -41,7 +41,11 @@ export default function LivePage() {
       </div>
 
       {!loaded ? (
-        <p style={{ color: "var(--text-2)" }}>Loading live matches…</p>
+        <div aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="mp-skeleton" style={{ height: 118, marginBottom: 12 }} />
+          ))}
+        </div>
       ) : matches.length === 0 ? (
         <EmptyMatches title="No matches live right now" body="Nothing is in play at the moment. Upcoming fixtures are on the sports page." href="/sports" />
       ) : (

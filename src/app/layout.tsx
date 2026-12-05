@@ -12,8 +12,8 @@ import BrandLogo from "@/components/BrandLogo";
  * binaries in public/ break the GitHub snapshot push (text-only,
  * 16 MB cap), so Google Fonts stays the source. If this build's font
  * fetch fails again, it is the egress proxy, not the code. */
-const display = Anton({ subsets: ["latin"], variable: "--font-display", weight: ["400"] });
-const body = Outfit({ subsets: ["latin"], variable: "--font-body", weight: ["400", "500", "700", "800"] });
+const display = Anton({ subsets: ["latin", "latin-ext"], variable: "--font-display", weight: ["400"] });
+const body = Outfit({ subsets: ["latin", "latin-ext"], variable: "--font-body", weight: ["400", "500", "700", "800"] });
 
 export const metadata: Metadata = {
   title: "MonarchPlay",

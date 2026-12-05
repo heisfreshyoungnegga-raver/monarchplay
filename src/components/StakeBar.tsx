@@ -38,8 +38,17 @@ export default function StakeBar({
   const min = minStake ?? (currency === "coins" ? 5 : 1);
   const insufficient = balance !== null && stake > balance;
   const belowMin = stake < min;
+  // Gate is deterministic: the Play button is disabled until auth
+  // CONFIRMS a signed-in user. The old `signedIn === false` check
+  // left the button enabled with a "Play"/"Start game" label during
+  // the /api/auth/me resolution window, so signed-out players saw an
+  // enabled Play button on slow (cold) loads.
   const disabled =
-    playing || belowMin || insufficient || signedIn === false || Number.isNaN(stake);
+    playing || belowMin || insufficient || signedIn !== true || Number.isNaN(stake);
+  // Quick-stake chips never offer a preset below the room minimum
+  // (Texas Poker Room min is 10, yet 1 and 5 were offered).
+  const chips = CHIPS[currency].filter((c) => c >= min);
+  const shownChips = chips.length > 0 ? chips : [min];
 
   function setStake(next: number) {
     if (currency === "coins") next = Math.max(1, Math.round(next));
@@ -67,7 +76,9 @@ export default function StakeBar({
         <span className="micro-label">Your stake</span>
         <span style={{ fontSize: 13, color: "var(--text-2, var(--color-muted))", fontWeight: 700 }}>
           Balance:{" "}
-          {balance === null ? (
+          {signedIn === false ? (
+            <span>Sign in to see balance</span>
+          ) : balance === null ? (
             "…"
           ) : (
             <span style={{ color: "var(--text, var(--color-ice))" }}>{fmtAmount(balance, currency)}</span>
@@ -86,13 +97,13 @@ export default function StakeBar({
           onChange={(e) => setStake(Number(e.target.value))}
           aria-label="Stake"
         />
-        <span style={{ alignSelf: "center", fontWeight: 800, color: "var(--text-2, var(--color-muted))", whiteSpace: "nowrap" }}>
+        <span style={{ alignSelf: "center", fontWeight: 800, color: "var(--text-2, var(--color-muted))", whiteSpace: "nowrap", letterSpacing: "0.01em" }}>
           {currency === "coins" ? "coins" : "GH₵"}
         </span>
       </div>
-      {/* Three equal odds-style quick-stake buttons */}
+      {/* Three equal odds-style quick-stake buttons (never below the room minimum) */}
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-        {CHIPS[currency].map((c) => {
+        {shownChips.map((c) => {
           const active = stake === c;
           return (
             <button
@@ -119,7 +130,7 @@ export default function StakeBar({
               <span style={{ fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".06em", color: "var(--text-3, var(--color-muted-2))" }}>
                 Stake
               </span>
-              <span style={{ fontSize: 15, fontWeight: 800, color: "var(--amber, var(--gold, #F2C230))", fontVariantNumeric: "tabular-nums" }}>
+              <span style={{ fontSize: 15, fontWeight: 800, color: "var(--amber, var(--gold, #F2C230))", fontVariantNumeric: "tabular-nums", letterSpacing: "0.01em" }}>
                 {currency === "coins" ? `${c}` : `GH₵ ${c}`}
               </span>
             </button>
@@ -133,7 +144,7 @@ export default function StakeBar({
         onClick={onPlay}
         disabled={disabled}
       >
-        {playing ? "Playing…" : signedIn === false ? "Sign in to play" : label}
+        {playing ? "Playing…" : signedIn !== true ? "Sign in to play" : label}
       </button>
       {belowMin && (
         <p style={{ margin: "8px 0 0", fontSize: 12, color: "var(--lose, var(--color-lose))", fontWeight: 700 }}>

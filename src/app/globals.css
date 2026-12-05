@@ -570,10 +570,102 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.05fr 0.95fr !important; } }
 @keyframes mp-pulse-gold { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
 .mp-live-mult { animation: mp-pulse-gold 1.2s ease-in-out infinite; }
+/* ============================================================
+   MOTION SYSTEM — polish pass 2026-12-05 (Prince order)
+   Rules: transform + opacity only (never width/height/top/left,
+   never `transition: all`); every animation has a
+   prefers-reduced-motion fallback (see the block at the end of
+   this file); content is visible with scripting off (Reveal
+   starts hidden only when JS runs — see Reveal.tsx).
+   ============================================================ */
+@keyframes mp-fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes mp-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mp-sheet-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes mp-pop-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes mp-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes mp-spin { to { transform: rotate(360deg); } }
+@keyframes mp-fab-pop { 0% { opacity: 0; transform: scale(0.6); } 70% { transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
+
+/* Scroll reveal — Reveal.tsx adds .mp-in when the section enters view. */
+.mp-reveal { opacity: 0; transform: translateY(16px); transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1), transform 560ms cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
+.mp-reveal.mp-in { opacity: 1; transform: none; }
+
+/* Hero entrance — staggered, 600ms max per the DESIGN.md budget. */
+.mp-hero-enter { animation: mp-fade-up 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.mp-hero-enter-2 { animation: mp-fade-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both; }
+.mp-hero-enter-3 { animation: mp-fade-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both; }
+.mp-fade-in { animation: mp-fade-in 220ms ease-out both; }
+.mp-pop-in { animation: mp-pop-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Hero band — full-width section directly under the header, gold glow. */
+.mp-hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--border-soft);
+  background:
+    radial-gradient(90% 120% at 78% 0%, rgba(242, 194, 48, 0.16), transparent 55%),
+    radial-gradient(60% 90% at 12% 110%, rgba(242, 194, 48, 0.07), transparent 60%),
+    var(--bg-page);
+}
+.mp-hero-glow { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(420px 420px at 76% 42%, rgba(242, 194, 48, 0.14), transparent 70%); }
+
+/* Gold sheen sweep on primary buttons — hover only, transform only. */
+.btn-gold, .apx-btn-primary { position: relative; overflow: hidden; }
+.btn-gold::after, .apx-btn-primary::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.35) 50%, transparent 60%);
+  transform: translateX(-120%); transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-gold:hover::after, .apx-btn-primary:hover::after { transform: translateX(120%); }
+
+/* Tile entrance — staggered on mount (filter changes re-mount the grid). */
+.rg-games-grid .rg-tile, .mp-games-grid .rg-tile { animation: mp-fade-up 480ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rg-games-grid .rg-tile:nth-child(2), .mp-games-grid .rg-tile:nth-child(2) { animation-delay: 40ms; }
+.rg-games-grid .rg-tile:nth-child(3), .mp-games-grid .rg-tile:nth-child(3) { animation-delay: 80ms; }
+.rg-games-grid .rg-tile:nth-child(4), .mp-games-grid .rg-tile:nth-child(4) { animation-delay: 120ms; }
+.rg-games-grid .rg-tile:nth-child(5), .mp-games-grid .rg-tile:nth-child(5) { animation-delay: 160ms; }
+.rg-games-grid .rg-tile:nth-child(6), .mp-games-grid .rg-tile:nth-child(6) { animation-delay: 200ms; }
+.rg-games-grid .rg-tile:nth-child(7), .mp-games-grid .rg-tile:nth-child(7) { animation-delay: 240ms; }
+.rg-games-grid .rg-tile:nth-child(8), .mp-games-grid .rg-tile:nth-child(8) { animation-delay: 280ms; }
+
+/* Tile sheen — diagonal gold sweep over the art on hover (desktop). */
+.rg-tile-art::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 246, 216, 0.14) 50%, transparent 58%);
+  transform: translateX(-130%); transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) { .rg-tile:hover .rg-tile-art::before { transform: translateX(130%); } }
+
+/* Bet slip sheet + FAB entrance (sheet mounts fresh on every open). */
+.rg-slip-sheet { animation: mp-sheet-up 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.rg-slip-fab { animation: mp-fab-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Modals (Auth / Deposit) — backdrop fades, card slides up. */
+.mp-modal-backdrop { animation: mp-fade-in 220ms ease-out both; }
+.mp-modal-card { animation: mp-sheet-up 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Loading skeletons + spinner — shimmer is a background-position move. */
+.mp-skeleton {
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-card-2) 50%, var(--bg-card) 75%);
+  background-size: 200% 100%; animation: mp-shimmer 1400ms linear infinite;
+}
+.mp-spinner {
+  width: 18px; height: 18px; border-radius: 999px; flex: none;
+  border: 2px solid rgba(242, 194, 48, 0.25); border-top-color: var(--color-gold);
+  animation: mp-spin 700ms linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mp-ticker-track { animation: none; }
   .mp-deck-card { animation: none; }
   .mp-live-mult { animation: none; }
   .live-dot { animation: none; }
+  .mp-reveal { opacity: 1; transform: none; transition: none; }
+  .mp-hero-enter, .mp-hero-enter-2, .mp-hero-enter-3, .mp-fade-in, .mp-pop-in,
+  .rg-games-grid .rg-tile, .mp-games-grid .rg-tile, .rg-slip-sheet, .rg-slip-fab,
+  .mp-modal-backdrop, .mp-modal-card { animation: none; }
+  .mp-skeleton { animation: none; }
+  .mp-spinner { animation: none; }
+  .rg-tile-art::before { display: none; }
+  .btn-gold::after, .apx-btn-primary::after { display: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

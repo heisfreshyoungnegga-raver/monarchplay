@@ -57,10 +57,10 @@ export default function DepositModal({ open, onClose, signedIn, onNeedAuth, onDe
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Deposit"
+    <div role="dialog" aria-modal="true" aria-label="Deposit" className="mp-modal-backdrop"
       style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(4,7,14,.72)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="card apx-card" style={{ width: "100%", maxWidth: 440, borderRadius: "16px 16px 0 0", padding: 22, maxHeight: "92dvh", overflowY: "auto" }}>
+      <div className="card apx-card mp-modal-card" style={{ width: "100%", maxWidth: 440, borderRadius: "16px 16px 0 0", padding: 22, maxHeight: "92dvh", overflowY: "auto" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 800 }}>Deposit</h2>
           <button type="button" className="btn-ghost" style={{ minHeight: 44, minWidth: 44 }} onClick={onClose}>Close</button>

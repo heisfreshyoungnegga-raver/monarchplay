@@ -55,10 +55,10 @@ export default function AuthModal({ open, mode, onClose, onSignedIn }: {
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={current === "register" ? "Create account" : "Sign in"}
+    <div role="dialog" aria-modal="true" aria-label={current === "register" ? "Create account" : "Sign in"} className="mp-modal-backdrop"
       style={{ position: "fixed", inset: 0, zIndex: 100, background: "rgba(4,7,14,.72)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="card apx-card" style={{ width: "100%", maxWidth: 440, borderRadius: "16px 16px 0 0", padding: 22, maxHeight: "92dvh", overflowY: "auto" }} >
+      <div className="card apx-card mp-modal-card" style={{ width: "100%", maxWidth: 440, borderRadius: "16px 16px 0 0", padding: 22, maxHeight: "92dvh", overflowY: "auto" }} >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <BrandLogo size={30} withWordmark />
           <button type="button" className="btn-ghost" style={{ minHeight: 44, minWidth: 44 }} onClick={onClose} aria-label="Close">Close</button>

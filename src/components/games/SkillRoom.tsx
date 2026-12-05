@@ -94,7 +94,7 @@ export default function SkillRoom({ game, minStake }: RoomProps) {
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <BalanceLine balance={balance} currency={currency} />
+          <BalanceLine balance={balance} currency={currency} signedIn={signedIn} />
           <span style={{ fontSize: 13, color: "var(--text-2, var(--color-muted))", fontWeight: 700 }}>
             Entry {fmtAmount(stake, currency)}
           </span>

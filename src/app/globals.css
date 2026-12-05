@@ -224,14 +224,31 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 .gp-count { font-size: 13px; color: var(--text-3); font-weight: 700; align-self: center; }
 
-/* ---------- Game tiles (§5.4) — 3:4 portrait, 16px radius ---------- */
+/* ---------- Game tiles (§5.4) — 3:4 portrait, 16px radius ----------
+   Density (BitStarz-inspired, 2026-12-05): the catalogue grid tests
+   up to 8 per row on wide desktop — the wide wrap (below) gives the
+   tiles room, so at 1920px each tile is ~163px, the same density as
+   the reference lobby. The meta strip under the art is tightened so
+   the grid does not feel taller for it. */
 .rg-games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 @media (min-width: 768px) { .rg-games-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 1100px) { .rg-games-grid { grid-template-columns: repeat(4, 1fr); } }
-@media (min-width: 1440px) { .rg-games-grid { grid-template-columns: repeat(5, 1fr); } }
+@media (min-width: 1280px) { .rg-games-grid { grid-template-columns: repeat(5, 1fr); } }
+@media (min-width: 1440px) { .rg-games-grid { grid-template-columns: repeat(6, 1fr); } }
+@media (min-width: 1680px) { .rg-games-grid { grid-template-columns: repeat(7, 1fr); } }
+@media (min-width: 1920px) { .rg-games-grid { grid-template-columns: repeat(8, 1fr); } }
+/* Wide wrap — only for the game grids, so 7–8 per row stays legible.
+   Every other section keeps the 1200px wrap. */
+.rg-wrap-wide { max-width: 1440px; margin: 0 auto; padding: 0 16px; }
+@media (min-width: 768px) { .rg-wrap-wide { padding: 0 20px; } }
+@media (max-width: 480px) { .rg-wrap-wide { padding: 0 12px; } }
 .mp-games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; scroll-margin-top: 80px; }
-@media (min-width: 768px) { .mp-games-grid { grid-template-columns: repeat(3, 1fr) !important; } }
-@media (min-width: 1100px) { .mp-games-grid { grid-template-columns: repeat(4, 1fr) !important; } }
+@media (min-width: 768px) { .mp-games-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1100px) { .mp-games-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1280px) { .mp-games-grid { grid-template-columns: repeat(5, 1fr); } }
+@media (min-width: 1440px) { .mp-games-grid { grid-template-columns: repeat(6, 1fr); } }
+@media (min-width: 1680px) { .mp-games-grid { grid-template-columns: repeat(7, 1fr); } }
+@media (min-width: 1920px) { .mp-games-grid { grid-template-columns: repeat(8, 1fr); } }
 .rg-tile {
   position: relative; display: block; text-decoration: none; border-radius: 16px;
   overflow: hidden; background: var(--bg-card-2); border: 1px solid var(--border-soft);
@@ -251,8 +268,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   background: rgba(7, 8, 18, 0.78); font-size: 11px; font-weight: 800; color: #fff;
 }
 .rg-tile-name {
-  position: absolute; left: 10px; bottom: 8px; z-index: 2; font-size: 14px; font-weight: 800;
+  position: absolute; left: 10px; right: 10px; bottom: 8px; z-index: 2; font-size: 14px; font-weight: 800;
   color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .rg-tile-play {
   position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%) scale(0.9); z-index: 2;
@@ -262,14 +280,18 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   transition: opacity 180ms, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (hover: hover) { .rg-tile:hover .rg-tile-play { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
-.rg-tile-meta { padding: 10px 12px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.rg-tile-meta p { margin: 0; font-size: 12px; color: var(--text-2); }
+.rg-tile-meta { padding: 8px 10px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rg-tile-meta p { margin: 0; font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rg-tile-meta a { color: var(--color-gold-2); font-weight: 700; font-size: 12px; text-decoration: none; white-space: nowrap; }
 
-/* Horizontal snap rail — homepage rows */
+/* Horizontal snap rail — homepage rows. The right-edge fade is the
+   "peek" signal (BitStarz-inspired): an eighth tile partly showing
+   tells the visitor there is more to scroll to. */
 .rg-rail {
   display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
   padding: 2px 2px 14px; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 44px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 44px), transparent 100%);
 }
 .rg-rail::-webkit-scrollbar { display: none; }
 .rg-rail > * { scroll-snap-align: start; flex: none; width: min(62vw, 190px); }
@@ -736,3 +758,106 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .btn-gold::after, .apx-btn-primary::after { display: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ============================================================
+   BITSTARZ-INSPIRED UPGRADES — 2026-12-05 (Prince order)
+   Inspiration only: layout, density, rails, proof strip, Explore
+   search, jackpot band. No BitStarz name, logo, colours, images,
+   wording, crypto or licence claims anywhere. All data shown is
+   real MonarchPlay data; empty states stay honest.
+   ============================================================ */
+
+/* ---------- Live-wins proof strip (obs 4) — directly under the hero.
+   Horizontal snap row of win chips: game thumb, masked player, amount
+   in GH₵, game name, linked to the game. Renders only when real recent
+   wins exist (see WinsStrip.tsx); no "time ago" — the wins API shape
+   carries no timestamp and API routes are not changed. ---------- */
+.mp-wins-strip {
+  display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory;
+  padding: 2px 2px 10px; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 44px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 44px), transparent 100%);
+}
+.mp-wins-strip::-webkit-scrollbar { display: none; }
+.mp-win-chip {
+  flex: none; scroll-snap-align: start; display: flex; align-items: center; gap: 10px;
+  min-width: 0; padding: 8px 14px 8px 8px; border-radius: 999px; text-decoration: none;
+  background: var(--bg-card-2); border: 1px solid var(--border-soft);
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mp-win-chip:hover { border-color: rgba(242, 194, 48, 0.55); transform: translateY(-1px); }
+.mp-win-thumb {
+  width: 40px; height: 40px; border-radius: 999px; flex: none; object-fit: cover;
+  border: 1px solid var(--border-soft); background: var(--bg-card);
+}
+.mp-win-thumb-fallback {
+  width: 40px; height: 40px; border-radius: 999px; flex: none; display: grid; place-items: center;
+  font-family: var(--font-display); font-size: 18px; color: var(--color-gold-2);
+  border: 1px solid var(--border-soft);
+  background: radial-gradient(120% 140% at 50% 0%, #141828, #0b0e1e 60%, #070812);
+}
+.mp-win-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.mp-win-who b { font-size: 13px; color: var(--text); white-space: nowrap; }
+.mp-win-who span { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+.mp-win-amt { font-weight: 800; font-size: 14px; color: var(--color-gold-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---------- Jackpot band (obs 6) — three-card band between rails.
+   Real pots only, from GET /api/jackpots. Largest pot is the lead
+   card (gold border); every card shows its real jackpot name, pot in
+   GH₵, game + seed, Play link and a "How to win" link to /jackpots.
+   No collected-wins feed — there is no data source for one. ---------- */
+.mp-jackpot-band { display: grid; gap: 12px; }
+@media (min-width: 900px) { .mp-jackpot-band { grid-template-columns: repeat(3, 1fr); } }
+.mp-jackpot-card {
+  background: var(--bg-card-2); border: 1px solid var(--border-soft); border-radius: 18px;
+  padding: 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+}
+.mp-jackpot-lead { border-color: rgba(242, 194, 48, 0.55); background: linear-gradient(180deg, rgba(242, 194, 48, 0.10), var(--bg-card-2) 55%); }
+.mp-jackpot-tag { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; color: var(--color-gold-2); }
+.mp-jackpot-name { font-family: var(--font-display); font-size: 20px; text-transform: uppercase; line-height: 1.05; color: var(--color-cream); }
+.mp-jackpot-pot { font-family: var(--font-display); font-size: clamp(28px, 3vw, 36px); color: var(--color-gold-2); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.mp-jackpot-sub { margin: 0; font-size: 13px; color: var(--text-2); }
+.mp-jackpot-links { display: flex; gap: 16px; margin-top: 10px; align-items: center; }
+.mp-jackpot-links a { font-weight: 800; font-size: 13px; color: var(--color-gold-2); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.mp-jackpot-links a:hover { text-decoration: underline; }
+
+/* ---------- Explore search overlay (obs 5) — full-screen search.
+   Header icon opens it. Large field, icon category chips, sort
+   dropdown, dense results grid of real catalogue tiles. Escape or the
+   × closes it. ---------- */
+.mp-explore {
+  position: fixed; inset: 0; z-index: 80; overflow-y: auto;
+  background: rgba(7, 8, 18, 0.97); backdrop-filter: blur(8px);
+  animation: mp-fade-in 220ms ease-out both;
+}
+.mp-explore-field {
+  width: 100%; background: var(--field-bg); border: 1px solid var(--border);
+  border-radius: 12px; color: var(--text); padding: 14px 16px;
+  font: inherit; font-size: 18px; font-weight: 700; outline: none;
+}
+.mp-explore-field:focus { border-color: var(--color-gold); }
+.mp-explore-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 768px) { .mp-explore-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1100px) { .mp-explore-grid { grid-template-columns: repeat(6, 1fr); } }
+
+/* ---------- Hero scene (obs 3) — gold ring + floating sparkles
+   around the 3D coin, CSS only, no images. Transform + opacity
+   only; the reduced-motion catch-all at the end of this file stills
+   them. ---------- */
+.mp-hero-ring {
+  position: absolute; right: 6%; top: 50%; width: min(58vw, 380px); aspect-ratio: 1;
+  transform: translateY(-50%); border-radius: 999px; pointer-events: none;
+  border: 1px solid rgba(242, 194, 48, 0.22);
+  box-shadow: 0 0 0 14px rgba(242, 194, 48, 0.04), 0 0 90px rgba(242, 194, 48, 0.12);
+}
+@keyframes mp-spark-float {
+  0%, 100% { opacity: 0.25; transform: translateY(0) scale(1); }
+  50% { opacity: 0.9; transform: translateY(-10px) scale(1.25); }
+}
+.mp-hero-spark {
+  position: absolute; border-radius: 999px; pointer-events: none;
+  background: radial-gradient(circle, #ffd964, rgba(242, 194, 48, 0) 70%);
+  animation: mp-spark-float 4.5s ease-in-out infinite;
+}
+.mp-hero-proof { margin: 14px 0 0; font-size: 13px; font-weight: 700; color: var(--text-2); letter-spacing: 0.01em; }
+.mp-hero-proof b { color: var(--color-gold-2); }

@@ -91,10 +91,27 @@ export default function Hero() {
                 Browse sports
               </Link>
             </div>
+            {/* Proof under the CTA (BitStarz-inspired, obs 3) — genuine
+                MonarchPlay facts only: 46 games, the three real MoMo
+                methods, the lowest real min stake. Never invented wins,
+                reviews or awards. */}
+            <p className="mp-hero-enter-3 mp-hero-proof">
+              <b>46 games</b> · MTN, Telecel &amp; AirtelTigo MoMo · Stakes from <b>GH₵ 1</b>
+            </p>
             {/* Welcome-offer slot — hidden until Prince confirms a real
                 offer. Never render a placeholder pill to visitors. */}
           </div>
-          <div className="mp-hero-enter-3" aria-hidden="true" style={{ minHeight: 260, minWidth: 0, overflow: "hidden" }}>
+          {/* Hero scene (BitStarz-inspired, obs 3): the gold coin stays
+              the centrepiece; a CSS-only gold ring and floating sparkles
+              make the right side a scene instead of an empty slot. No
+              images, no new assets — transform + opacity only. */}
+          <div className="mp-hero-enter-3" aria-hidden="true" style={{ minHeight: 260, minWidth: 0, overflow: "hidden", position: "relative" }}>
+            <div className="mp-hero-ring" />
+            <span className="mp-hero-spark" style={{ width: 10, height: 10, right: "12%", top: "12%", animationDelay: "0s" }} />
+            <span className="mp-hero-spark" style={{ width: 6, height: 6, right: "30%", top: "22%", animationDelay: "1.2s" }} />
+            <span className="mp-hero-spark" style={{ width: 8, height: 8, right: "8%", top: "58%", animationDelay: "2.1s" }} />
+            <span className="mp-hero-spark" style={{ width: 5, height: 5, right: "38%", top: "68%", animationDelay: "0.7s" }} />
+            <span className="mp-hero-spark" style={{ width: 7, height: 7, right: "22%", top: "84%", animationDelay: "2.8s" }} />
             <HeroSlot3D />
           </div>
         </div>

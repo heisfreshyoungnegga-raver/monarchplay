@@ -7,8 +7,9 @@ import BrandLogo from "./BrandLogo";
 import Dock from "./Dock";
 import AuthModal from "./AuthModal";
 import DepositModal from "./DepositModal";
+import GameTile from "./GameTile";
 import { SlipProvider } from "./BetSlip";
-import { TILE_GAMES } from "@/lib/tiles";
+import { TILE_GAMES, ORIGINAL_SLUGS } from "@/lib/tiles";
 
 export interface MeUser { id: string; name: string; cash: number; coins: number; sim: number; role: string; currency: string }
 
@@ -62,6 +63,8 @@ export default function Shell({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [q, setQ] = useState("");
+  const [searchCat, setSearchCat] = useState<"all" | "originals" | "slots" | "new" | "live" | "table">("all");
+  const [searchSort, setSearchSort] = useState<"name" | "max" | "min">("name");
   const searchRef = useRef<HTMLInputElement>(null);
 
   const refreshMe = () => {
@@ -78,6 +81,19 @@ export default function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (searchOpen) searchRef.current?.focus();
   }, [searchOpen]);
+  /* The homepage join band opens the register modal through this
+   * event (it cannot reach this component's state directly). Escape
+   * closes the Explore search overlay. */
+  useEffect(() => {
+    const onOpenAuth = () => { setAuthMode("register"); setAuthOpen(true); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSearchOpen(false); };
+    window.addEventListener("monarchplay:open-auth", onOpenAuth);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("monarchplay:open-auth", onOpenAuth);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
 
   const openAuth = (mode: "login" | "register") => { setAuthMode(mode); setAuthOpen(true); setMenuOpen(false); };
 
@@ -93,9 +109,26 @@ export default function Shell({ children }: { children: ReactNode }) {
     router.refresh();
   };
 
-  const results = q.trim()
-    ? TILE_GAMES.filter((g) => g.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6)
-    : [];
+  /* Explore search — full-screen overlay (BitStarz-inspired, obs 5):
+   * big field, icon category chips, sort dropdown, dense tile grid.
+   * Real catalogue only; no "popular" claim — when the query is empty
+   * the list is simply the catalogue in the chosen category/sort. */
+  const exploreResults = (() => {
+    const query = q.trim().toLowerCase();
+    const out = TILE_GAMES.filter((g) => {
+      if (query && !g.name.toLowerCase().includes(query)) return false;
+      if (searchCat === "originals") return ORIGINAL_SLUGS.includes(g.slug);
+      if (searchCat === "slots") return !!g.meta.slots;
+      if (searchCat === "new") return g.meta.badge === "new";
+      if (searchCat === "live") return g.meta.tag === "live";
+      if (searchCat === "table") return g.meta.tag === "table" || g.meta.tag === "live";
+      return true;
+    });
+    if (searchSort === "name") out.sort((a, b) => a.name.localeCompare(b.name));
+    if (searchSort === "max") out.sort((a, b) => b.maxMultiplier - a.maxMultiplier);
+    if (searchSort === "min") out.sort((a, b) => a.meta.min.localeCompare(b.meta.min));
+    return out;
+  })();
 
   return (
     <SlipProvider>
@@ -169,36 +202,63 @@ export default function Shell({ children }: { children: ReactNode }) {
             </nav>
           )}
 
-          {/* Search popover — real results from the 46-game catalogue */}
-          {searchOpen && (
-            <div style={{ position: "absolute", top: "100%", left: 0, right: 0, zIndex: 60 }}>
-              <div className="rg-wrap" style={{ paddingTop: 8, paddingBottom: 12 }}>
-                <div className="apx-card mp-pop-in" style={{ padding: 12 }}>
-                  <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search 46 games…" aria-label="Search games"
-                    style={{ width: "100%", background: "var(--field-bg)", border: "1px solid var(--border)", borderRadius: 10, color: "var(--text)", padding: "10px 12px", font: "inherit", fontSize: 16, outline: "none" }} />
-                  {q.trim() !== "" && (
-                    <div style={{ marginTop: 8 }}>
-                      {results.length === 0 ? (
-                        <p style={{ margin: "8px 4px", fontSize: 14, color: "var(--text-2)" }}>No games match “{q.trim()}”.</p>
-                      ) : (
-                        results.map((g) => (
-                          <Link key={g.slug} href={`/games/${g.slug}`} onClick={() => { setSearchOpen(false); setQ(""); }}
-                            style={{ display: "flex", alignItems: "center", gap: 10, padding: "9px 8px", borderRadius: 8, textDecoration: "none", color: "var(--text)", fontWeight: 700, fontSize: 14 }}>
-                            <span style={{ color: "var(--accent-text)", fontSize: 12, fontWeight: 800, textTransform: "uppercase" }}>{g.meta.tag}</span>
-                            {g.name}
-                            <span style={{ marginLeft: "auto", fontSize: 12, color: "var(--text-3)", fontWeight: 600 }}>Min {g.meta.min}</span>
-                          </Link>
-                        ))
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-              <button type="button" aria-label="Close search" onClick={() => setSearchOpen(false)}
-                style={{ position: "fixed", inset: 0, zIndex: -1, background: "transparent", border: 0, cursor: "default" }} />
-            </div>
-          )}
         </header>
+
+        {/* Explore search overlay — full-screen (obs 5). Rendered as a
+            sibling of the header, not inside it: the header's
+            backdrop-filter would make a fixed child position relative
+            to the header instead of the viewport. */}
+        {searchOpen && (
+          <div className="mp-explore" role="dialog" aria-modal="true" aria-label="Explore games">
+            <div className="rg-wrap" style={{ paddingTop: 20, paddingBottom: 120 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
+                <h2 style={{ fontFamily: "var(--font-display)", fontSize: 26, textTransform: "uppercase", margin: 0, flex: 1 }}>Explore <em style={{ fontStyle: "normal", color: "var(--color-gold)" }}>games</em></h2>
+                <button type="button" className="apx-icon-btn" aria-label="Close search" onClick={() => setSearchOpen(false)}
+                  style={{ width: 44, height: 44, fontSize: 22, lineHeight: 1 }}>
+                  ×
+                </button>
+              </div>
+              <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a game…" aria-label="Search games"
+                className="mp-explore-field" />
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 14 }} role="group" aria-label="Filter games">
+                {(["all", "originals", "slots", "new", "live", "table"] as const).map((c) => (
+                  <button key={c} type="button" className="fchip" aria-pressed={searchCat === c} onClick={() => setSearchCat(c)}>
+                    {c === "all" ? "All" : c === "originals" ? "Originals" : c === "slots" ? "Slots" : c === "new" ? "New" : c === "live" ? "Live" : "Table"}
+                  </button>
+                ))}
+                <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--text-2)", marginLeft: "auto" }}>
+                  Sort
+                  <select className="field apx-field" style={{ width: "auto", padding: "7px 9px", fontSize: 13, minHeight: 44 }} value={searchSort}
+                    onChange={(e) => setSearchSort(e.target.value as "name" | "max" | "min")} aria-label="Sort games">
+                    <option value="name">Name A–Z</option>
+                    <option value="max">Highest max win</option>
+                    <option value="min">Lowest min stake</option>
+                  </select>
+                </label>
+              </div>
+              <p style={{ margin: "16px 0 12px", fontSize: 13, color: "var(--text-3)", fontWeight: 700 }}>
+                {exploreResults.length} of {TILE_GAMES.length} games
+              </p>
+              {exploreResults.length === 0 ? (
+                <div className="card" style={{ padding: 24, textAlign: "center" }}>
+                  <p style={{ margin: "0 0 12px", fontWeight: 700 }}>No games match that search.</p>
+                  <button type="button" className="btn-gold" onClick={() => { setQ(""); setSearchCat("all"); }}>Clear search</button>
+                </div>
+              ) : (
+                <div className="mp-explore-grid">
+                  {exploreResults.slice(0, 12).map((g) => <GameTile key={g.slug} game={g} />)}
+                </div>
+              )}
+              {exploreResults.length > 12 && (
+                <div style={{ marginTop: 16, textAlign: "center" }}>
+                  <Link href="/games" onClick={() => setSearchOpen(false)} className="btn-glass" style={{ textDecoration: "none" }}>
+                    See all {exploreResults.length} games
+                  </Link>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         <main>
           <div style={{ paddingBottom: 76 }} className="lg:pb-0 mp-main">{children}</div>

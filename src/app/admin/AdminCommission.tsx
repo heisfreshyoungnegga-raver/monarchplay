@@ -152,10 +152,10 @@ export default function AdminCommission() {
   }
 
   const available = summary?.available ?? 0;
-  const cells: { label: string; value: string; sub?: string }[] = summary
+  const cells: { label: string; value: string; sub?: string; primary?: boolean }[] = summary
     ? [
         { label: "Total earned", value: `GH₵ ${summary.earned.toFixed(2)}`, sub: commissionPct != null ? `at ${commissionPct}%` : "site default rate" },
-        { label: "Available to request", value: `GH₵ ${available.toFixed(2)}` },
+        { label: "Available to request", value: `GH₵ ${available.toFixed(2)}`, sub: "this is what you can ask for now", primary: true },
         { label: "Paid out", value: `GH₵ ${summary.paid.toFixed(2)}` },
         { label: "Requested (pending + approved)", value: `GH₵ ${summary.requested.toFixed(2)}` },
       ]
@@ -181,7 +181,7 @@ export default function AdminCommission() {
           {cells.map((c, i) => (
             <div key={c.label} style={{ padding: 14, minWidth: 0, borderLeft: i === 0 ? "none" : "1px solid var(--border-soft, var(--color-line-soft))" }}>
               <div className="micro-label">{c.label}</div>
-              <strong style={{ fontSize: 22, fontVariantNumeric: "tabular-nums", display: "block", marginTop: 4 }}>{c.value}</strong>
+              <strong style={{ fontSize: c.primary ? 26 : 22, fontVariantNumeric: "tabular-nums", display: "block", marginTop: 4, color: c.primary ? "var(--gold-text, var(--gold-2, var(--color-gold-2)))" : "inherit" }}>{c.value}</strong>
               {c.sub && <div style={{ fontSize: 12, color: "var(--text-2, var(--color-muted))" }}>{c.sub}</div>}
             </div>
           ))}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { fetchMatches, type SportsMatch } from "@/components/sports/api";
 
 interface Stats { deposits: number; paidOut: number; gamePayouts: number; ggrCash: number; netPosition: number; users: number; activeUsers: number; deltas?: { deposits: number; paidOut: number } }
-interface AdminRow { id: string; name: string; email: string; commissionPct: number | null; active: boolean; downlineCount: number; commissionAllTime?: number; codes?: { id: string; code: string; active: boolean }[] }
+interface AdminRow { id: string; name: string; email: string; commissionPct: number | null; active: boolean; referralCount?: number; downlineCount?: number; commissionAllTime?: number; codes?: { id: string; code: string; active: boolean }[] }
 interface GameRow { slug: string; name: string; maxMultiplier: number; visible: boolean; killed: boolean; winChancePct: number | null; playGated: boolean }
 interface PayoutRequest { id: string; admin: { id: string; name: string; email: string | null }; amount: number; method: string; network: string | null; phoneNumber: string | null; accountName: string | null; accountNumber: string | null; status: string; reason: string | null; reference: string | null; createdAt: string; decidedAt: string | null; paidAt: string | null }
 interface PerAdminPayout { admin: { id: string; name: string; email: string | null; commissionPct: number | null; active: boolean }; earned: number; paid: number; requested: number; available: number; pendingCount: number; pendingAmount: number }
@@ -242,7 +242,7 @@ export default function OwnerClient() {
           <div className="card apx-card" style={{ padding: 4 }}>
             <div className="mp-table-wrap"><table className="mp-table"><thead><tr><th>Admin</th><th>Commission</th><th>Earned</th><th>Downline</th><th>Referral codes</th><th>Status</th></tr></thead>
               <tbody>{admins.map((a) => (
-                <tr key={a.id}><td>{a.name}<br /><span style={{ color: "var(--text-2, var(--color-muted))", fontSize: 12 }}>{a.email}</span></td><td>{a.commissionPct != null ? `${a.commissionPct}%` : "Site default"}</td><td>{a.commissionAllTime != null ? `GH₵ ${a.commissionAllTime.toFixed(2)}` : "—"}</td><td>{a.downlineCount}</td>
+                <tr key={a.id}><td>{a.name}<br /><span style={{ color: "var(--text-2, var(--color-muted))", fontSize: 12 }}>{a.email}</span></td><td>{a.commissionPct != null ? `${a.commissionPct}%` : "Site default"}</td><td>{a.commissionAllTime != null ? `GH₵ ${a.commissionAllTime.toFixed(2)}` : "—"}</td><td>{a.referralCount ?? a.downlineCount ?? "—"}</td>
                   <td style={{ fontSize: 13 }}>{(a.codes ?? []).map((c) => c.code).join(", ") || "—"} <button className="btn-ghost" style={{ padding: "4px 10px", minHeight: 36, marginLeft: 6 }} onClick={() => void createCodeForAdmin(a.id, a.name)}>New code</button></td>
                   <td>{a.active ? "Active" : "Inactive"}</td></tr>
               ))}</tbody></table>
@@ -339,10 +339,21 @@ export default function OwnerClient() {
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <p style={{ margin: 0, color: "var(--text-2, var(--color-muted))", fontSize: 14 }}>
             Admin payout requests. Approving moves no money — pay by hand (manual MoMo, like deposits), then mark the request paid. Marking paid records the payment in the settlement ledger.
-            {payoutTotals && (
-              <> Pending: <strong>{payoutTotals.pending.count} (GH₵ {payoutTotals.pending.amount.toFixed(2)})</strong> · Approved: <strong>{payoutTotals.approved.count} (GH₵ {payoutTotals.approved.amount.toFixed(2)})</strong> · Paid: <strong>{payoutTotals.paid.count} (GH₵ {payoutTotals.paid.amount.toFixed(2)})</strong></>
-            )}
           </p>
+          {payoutTotals && (
+            <section className="card apx-card" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))" }}>
+              {[
+                { label: "Pending", value: `${payoutTotals.pending.count} · GH₵ ${payoutTotals.pending.amount.toFixed(2)}` },
+                { label: "Approved — pay by hand", value: `${payoutTotals.approved.count} · GH₵ ${payoutTotals.approved.amount.toFixed(2)}` },
+                { label: "Paid", value: `${payoutTotals.paid.count} · GH₵ ${payoutTotals.paid.amount.toFixed(2)}` },
+              ].map((c, i) => (
+                <div key={c.label} style={{ padding: 14, minWidth: 0, borderLeft: i === 0 ? "none" : "1px solid var(--border-soft, var(--color-line-soft))" }}>
+                  <div className="micro-label">{c.label}</div>
+                  <strong style={{ fontSize: 20, fontVariantNumeric: "tabular-nums", display: "block", marginTop: 4 }}>{c.value}</strong>
+                </div>
+              ))}
+            </section>
+          )}
           <section className="card apx-card" style={{ padding: 4 }}>
             <div style={{ padding: "14px 16px 0" }}><strong>Commission per admin</strong></div>
             <div className="mp-table-wrap"><table className="mp-table"><thead><tr><th>Admin</th><th>Earned</th><th>Paid</th><th>Requested</th><th>Available</th><th>Pending</th></tr></thead>

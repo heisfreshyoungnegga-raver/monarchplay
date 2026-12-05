@@ -82,6 +82,15 @@ export interface TileGame extends GameDef {
   meta: TileMeta;
 }
 
+// MonarchPlay Originals — the 14 house games (same list the homepage
+// Originals rail uses). Exported so the games lobby can offer an
+// "Originals" filter without duplicating the list.
+export const ORIGINAL_SLUGS = [
+  "aviator-gold", "jet-fly", "car-crash", "balloon-burst", "plinko", "mines",
+  "dice-roll", "limbo", "coin-flip", "spin-da-bottle", "lucky-wheel", "hi-lo",
+  "keno", "tower-climb",
+];
+
 export const TILE_GAMES: TileGame[] = ALL_GAMES.map((g) => ({ ...g, meta: T[g.slug] ?? {
   // Round 17 (games page): a catalogue game with no tile entry yet must
   // still render instead of crashing the page (g.meta.tag access) or

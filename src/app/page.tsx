@@ -5,20 +5,26 @@ import Link from "next/link";
 import Hero from "@/components/Hero";
 import Reveal from "@/components/Reveal";
 import GameTile from "@/components/GameTile";
+import WinsStrip, { type LiveWin } from "@/components/WinsStrip";
+import JackpotBand from "@/components/JackpotBand";
 import { MatchCard } from "@/components/sports/MatchBits";
 import { fetchMatches, type SportsMatch } from "@/components/sports/api";
-import { TILE_GAMES, TOP_PLAYERS } from "@/lib/tiles";
+import { TILE_GAMES, TOP_PLAYERS, ORIGINAL_SLUGS } from "@/lib/tiles";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Homepage — ROYALE GOLD: slim hero, quick actions, featured matches
+ * Homepage — ROYALE GOLD: slim hero, live-wins proof strip (real wins
+ * only, directly under the hero), quick actions, featured matches
  * carousel (real feed only — empty state if the feed has nothing),
- * "All the games" grid with working fchip filters, Originals row,
- * category rows, Top Players podium + live wins feed (real data
- * only), how-it-works, responsible play. The homepage Promotions
- * section is hidden while WELCOME_OFFER (below) is null. Full game
- * list lives on /games; wallet detail on /wallet.
+ * Originals rail, "All the games" grid with working fchip filters,
+ * jackpot band (real pots only), category rails, Top Players podium
+ * (real data only), how-it-works, final join band (signed-out only),
+ * responsible play. Section order follows the BitStarz-inspired
+ * reference layout (2026-12-05): proof early, features mid-page,
+ * join band before the footer. The homepage Promotions section is
+ * hidden while WELCOME_OFFER (below) is null. Full game list lives
+ * on /games; wallet detail on /wallet.
  */
 
 const QUICK: { label: string; href: string; icon: ReactNode }[] = [
@@ -34,12 +40,6 @@ const QUICK: { label: string; href: string; icon: ReactNode }[] = [
 
 const FILTERS = ["all", "cash", "coins", "crash", "slots", "table", "live"] as const;
 type Filter = (typeof FILTERS)[number];
-
-const ORIGINAL_SLUGS = [
-  "aviator-gold", "jet-fly", "car-crash", "balloon-burst", "plinko", "mines",
-  "dice-roll", "limbo", "coin-flip", "spin-da-bottle", "lucky-wheel", "hi-lo",
-  "keno", "tower-climb",
-];
 
 /**
  * WELCOME OFFER — still blank. Set this to { title, body } when Prince
@@ -103,10 +103,11 @@ export default function HomePage() {
   const [filter, setFilter] = useState<Filter>("all");
   const [featured, setFeatured] = useState<SportsMatch[]>([]);
   const [featuredLoaded, setFeaturedLoaded] = useState(false);
-  const [liveWins, setLiveWins] = useState<{ name: string; amount: number; game: string }[]>([]);
+  const [liveWins, setLiveWins] = useState<LiveWin[]>([]);
   const [announcements, setAnnouncements] = useState<{ id: string; title: string; body: string }[]>([]);
   const [dismissed, setDismissed] = useState<Set<string>>(() => loadDismissed());
   const [maintenance, setMaintenance] = useState<boolean | null>(null);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const featuredRail = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -114,6 +115,9 @@ export default function HomePage() {
     fetch("/api/games/history").then((r) => (r.ok ? r.json() : null)).then((j) => {
       if (Array.isArray(j?.wins)) setLiveWins(j.wins);
     }).catch(() => {});
+    fetch("/api/auth/me").then((r) => (r.ok ? r.json() : null)).then((j) => {
+      setSignedIn(!!j?.user);
+    }).catch(() => setSignedIn(false));
     fetch("/api/announcements").then((r) => (r.ok ? r.json() : null)).then((j) => {
       if (Array.isArray(j?.announcements)) setAnnouncements(j.announcements);
     }).catch(() => {});
@@ -171,6 +175,11 @@ export default function HomePage() {
         </div>
       )}
 
+      {/* Live wins proof strip (BitStarz-inspired, obs 4) — directly
+          under the hero. WinsStrip renders nothing when there are no
+          real recent wins; an empty panel would read as a mockup. */}
+      <WinsStrip wins={liveWins} />
+
       {/* Quick actions */}
       <Reveal>
       <section className="rg-wrap" style={{ marginTop: 20 }}>
@@ -196,7 +205,15 @@ export default function HomePage() {
               <span className="sec-tag">Sportsbook</span>
               <h2>Featured <em>matches</em></h2>
             </div>
-            <Link href="/sports" className="sec-more">All matches →</Link>
+            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <button type="button" className="apx-arrow-btn" aria-label="Scroll featured matches left" onClick={() => featuredRail.current?.scrollBy({ left: -420, behavior: "smooth" })}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+              </button>
+              <button type="button" className="apx-arrow-btn" aria-label="Scroll featured matches right" onClick={() => featuredRail.current?.scrollBy({ left: 420, behavior: "smooth" })}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6" /></svg>
+              </button>
+              <Link href="/sports" className="sec-more">All matches →</Link>
+            </div>
           </div>
           {!featuredLoaded ? (
             <div className="rg-rail" aria-hidden="true">
@@ -218,10 +235,14 @@ export default function HomePage() {
       </section>
       </Reveal>
 
-      {/* All the games — fchip filters + grid */}
+      <Row title="MonarchPlay Originals" tag="House games" games={originals} href="/games?filter=crash" />
+
+      {/* All the games — fchip filters + grid. Wide wrap so the grid
+          tests 7–8 per row on desktop (obs 1); 16 shown, the rest live
+          on /games. */}
       <Reveal>
       <section className="rg-block" id="games">
-        <div className="rg-wrap">
+        <div className="rg-wrap-wide">
           <div className="sec-head">
             <span className="sec-tag">The floor</span>
             <h2>All the <em>games</em></h2>
@@ -235,7 +256,7 @@ export default function HomePage() {
             <span className="gp-count">{shown.length} of {TILE_GAMES.length} games</span>
           </div>
           <div className="rg-games-grid">
-            {shown.slice(0, 12).map((g) => <GameTile key={g.slug} game={g} />)}
+            {shown.slice(0, 16).map((g) => <GameTile key={g.slug} game={g} />)}
           </div>
           {shown.length === 0 && (
             <div className="card" style={{ padding: 24, textAlign: "center", marginTop: 4 }}>
@@ -243,7 +264,7 @@ export default function HomePage() {
               <button type="button" className="btn-gold" onClick={() => setFilter("all")}>Clear filters</button>
             </div>
           )}
-          {shown.length > 12 && (
+          {shown.length > 16 && (
             <div style={{ marginTop: 16, textAlign: "center" }}>
               <Link href="/games" className="btn-glass" style={{ textDecoration: "none" }}>Show all {shown.length} games</Link>
             </div>
@@ -252,7 +273,12 @@ export default function HomePage() {
       </section>
       </Reveal>
 
-      <Row title="MonarchPlay Originals" tag="House games" games={originals} href="/games?filter=crash" />
+      {/* Jackpot band (BitStarz-inspired, obs 6) — real pots only,
+          between the rails. Honest slim card when none run. */}
+      <Reveal>
+        <JackpotBand />
+      </Reveal>
+
       <Row title="New games" tag="Fresh on the floor" games={newGames} href="/games" />
       <Row title="Slots" tag="Spin" games={slots} href="/games?filter=slots" />
       <Row title="Table games" tag="Cards & wheels" games={table} href="/games?filter=table" />
@@ -283,7 +309,9 @@ export default function HomePage() {
       </Reveal>
       )}
 
-      {/* Top players + live wins — real data only */}
+      {/* Top players — real data only. The live-wins feed moved to the
+          proof strip directly under the hero (obs 4), so the podium
+          stands alone here. */}
       <Reveal>
       <section className="rg-block" id="top-players">
         <div className="rg-wrap">
@@ -291,41 +319,23 @@ export default function HomePage() {
             <span className="sec-tag">Leaderboard</span>
             <h2>This week&rsquo;s <em>top players</em></h2>
           </div>
-          <div className="top-cols">
-            <div className="card" style={{ padding: "8px 16px" }}>
-              {TOP_PLAYERS.length === 0 ? (
-                <p style={{ margin: "12px 0", color: "var(--text-2)", fontSize: 14 }}>No top players yet — be the first on the board.</p>
-              ) : (
-                <div className="lb-table" role="table" aria-label="Top players this week">
-                  {TOP_PLAYERS.map((p, i) => (
-                    <div key={p.name} className={`lb-row${i < 3 ? " lb-top3" : ""}`} role="row">
-                      <span className="lb-rank" role="cell">{String(i + 1).padStart(2, "0")}</span>
-                      <span className="lb-ava" aria-hidden="true">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-1.8 10.2a1 1 0 0 1-1 .8H5.8a1 1 0 0 1-1-.8L3 8z" /></svg>
-                      </span>
-                      <span className="lb-who" role="cell"><b>{p.name}</b><span>{p.game}</span></span>
-                      <span className="lb-amt" role="cell">GH₵ {p.amount.toLocaleString("en-GH")}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-            <aside className="live-feed" aria-label="Live wins feed">
-              <h3><span className="live-dot" /> Live wins</h3>
-              {liveWins.length === 0 ? (
-                <p style={{ margin: 0, color: "var(--text-2)", fontSize: 14 }}>No wins on the board yet — be the first.</p>
-              ) : (
-                <div className="feed-list">
-                  {liveWins.slice(0, 8).map((w) => (
-                    <div key={w.name + w.amount + w.game} className="feed-row">
-                      <b>{w.name}</b>
-                      <span>won GH₵ {w.amount.toLocaleString("en-GH")}</span>
-                      <small>on {w.game}</small>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </aside>
+          <div className="card" style={{ padding: "8px 16px" }}>
+            {TOP_PLAYERS.length === 0 ? (
+              <p style={{ margin: "12px 0", color: "var(--text-2)", fontSize: 14 }}>No top players yet — be the first on the board.</p>
+            ) : (
+              <div className="lb-table" role="table" aria-label="Top players this week">
+                {TOP_PLAYERS.map((p, i) => (
+                  <div key={p.name} className={`lb-row${i < 3 ? " lb-top3" : ""}`} role="row">
+                    <span className="lb-rank" role="cell">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="lb-ava" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-1.8 10.2a1 1 0 0 1-1 .8H5.8a1 1 0 0 1-1-.8L3 8z" /></svg>
+                    </span>
+                    <span className="lb-who" role="cell"><b>{p.name}</b><span>{p.game}</span></span>
+                    <span className="lb-amt" role="cell">GH₵ {p.amount.toLocaleString("en-GH")}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -355,6 +365,28 @@ export default function HomePage() {
         </div>
       </section>
       </Reveal>
+
+      {/* Final join band (BitStarz-inspired, obs 7) — signed-out
+          visitors only. The button opens the header's register modal
+          via the monarchplay:open-auth event (Shell listens); no offer
+          is promised — the welcome offer is still blank. */}
+      {signedIn === false && (
+      <Reveal>
+      <section className="rg-block">
+        <div className="rg-wrap">
+          <article className="promo-gold">
+            <div>
+              <div className="big">Ready to play like royalty?</div>
+              <p>46 games, live sports, MoMo in and out — MTN, Telecel &amp; AirtelTigo.</p>
+            </div>
+            <button type="button" className="btn" onClick={() => window.dispatchEvent(new CustomEvent("monarchplay:open-auth"))}>
+              Join MonarchPlay
+            </button>
+          </article>
+        </div>
+      </section>
+      </Reveal>
+      )}
 
       {/* Responsible play — one line */}
       <Reveal>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 interface Me { name: string; email: string; coins: number; cash: number; sim: number; level: number; xp: number; role: string }
 interface HistItem { id: string; kind: string; amount: number; wallet: string; direction: string; method: string | null; createdAt: string }
@@ -22,6 +23,7 @@ type TabKey = (typeof TABS)[number]["key"];
  * hairline list rows. Logic and data are unchanged.
  */
 export default function AccountPage() {
+  const router = useRouter();
   const [me, setMe] = useState<Me | null>(null);
   const [history, setHistory] = useState<HistItem[]>([]);
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -29,6 +31,18 @@ export default function AccountPage() {
   const [rewards, setRewards] = useState<{ dailyClaimed: boolean; coinsClaimed: boolean; streakDays: number; xp: number; achievements: { name: string; unlocked: boolean }[] } | null>(null);
   const [msg, setMsg] = useState("");
   const [subject, setSubject] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  /** Log out — POST /api/auth/logout clears the session cookie, then
+   * tell the Shell to drop its signed-in state and go home (a full
+   * reload is not needed; the broadcast keeps the header in sync). */
+  async function logOut() {
+    setLoggingOut(true);
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    window.dispatchEvent(new Event("monarchplay:signed-out"));
+    router.push("/");
+    router.refresh();
+  }
 
   useEffect(() => {
     fetch("/api/auth/me").then((r) => r.json()).then((d) => setMe(d.user ?? null));
@@ -74,6 +88,10 @@ export default function AccountPage() {
           <p style={{ margin: "2px 0 0", color: "var(--text-2, var(--color-muted))", fontSize: 13 }}>{me.email} · {me.role}</p>
         </div>
         <Link href="/settings" className="btn-ghost" style={{ minHeight: 44, display: "inline-flex", alignItems: "center" }}>Settings</Link>
+        <button type="button" className="btn-ghost" onClick={() => void logOut()} disabled={loggingOut}
+          style={{ minHeight: 44, display: "inline-flex", alignItems: "center", color: "var(--lose, var(--color-lose))", cursor: "pointer", font: "inherit", fontWeight: 700 }}>
+          {loggingOut ? "Logging out…" : "Log out"}
+        </button>
       </section>
 
       {/* Level progress */}

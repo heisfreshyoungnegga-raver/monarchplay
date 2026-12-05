@@ -802,6 +802,17 @@ function pocketAngle(n: number): number {
   return (EUROPEAN_ORDER.indexOf(n) / EUROPEAN_ORDER.length) * 360 - 90;
 }
 
+/** White ball with a soft shadow, resting on the ball track at (x, y). */
+function RouletteBall({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <circle cx={x + 1.5} cy={y + 2} r="6.5" fill="#000000" opacity="0.45" />
+      <circle cx={x} cy={y} r="6.5" fill="#ffffff" />
+      <circle cx={x - 2} cy={y - 2} r="2" fill="#dfe6ff" />
+    </g>
+  );
+}
+
 function RouletteStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
   const r = outcome?.result ?? {};
   const num = asNumber(pick(r, ["number", "landed", "result"]));
@@ -923,16 +934,19 @@ function RouletteStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
             {/* Centre cone */}
             <circle cx="150" cy="150" r="76" fill="url(#roulette-cone)" />
             <circle cx="150" cy="150" r="76" fill="none" stroke="#F2C230" strokeOpacity="0.6" strokeWidth="1.5" />
+            {/* Ball at rest on the track before any round is played —
+                parked at the top by the 0 pocket, so the wheel never
+                looks ball-less. Hidden once a round starts; it only
+                reappears at the landed pocket once the round is
+                revealed (below). */}
+            {!outcome && !playing && (() => {
+              const [bx, by] = polar(150, 150, 132, pocketAngle(0) + POCKET_STEP / 2);
+              return <RouletteBall x={bx} y={by} />;
+            })()}
             {/* Ball on the track at the landed pocket, once revealed */}
             {outcome && revealed && num !== undefined && (() => {
               const [bx, by] = polar(150, 150, 132, pocketAngle(num) + POCKET_STEP / 2);
-              return (
-                <g>
-                  <circle cx={bx + 1.5} cy={by + 2} r="6.5" fill="#000000" opacity="0.45" />
-                  <circle cx={bx} cy={by} r="6.5" fill="#ffffff" />
-                  <circle cx={bx - 2} cy={by - 2} r="2" fill="#dfe6ff" />
-                </g>
-              );
+              return <RouletteBall x={bx} y={by} />;
             })()}
           </svg>
           <div

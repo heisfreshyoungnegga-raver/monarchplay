@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import BrandLogo from "./BrandLogo";
 import Dock from "./Dock";
@@ -54,6 +54,7 @@ function staffMenuLinks(role: string | undefined): { href: string; label: string
  */
 export default function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [me, setMe] = useState<MeUser | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [depositOpen, setDepositOpen] = useState(false);
@@ -67,11 +68,30 @@ export default function Shell({ children }: { children: ReactNode }) {
     fetch("/api/auth/me").then((r) => r.json()).then((d) => setMe(d.user ?? null)).catch(() => {});
   };
   useEffect(() => { refreshMe(); }, []);
+  /* Account page logs out by broadcasting this event (it cannot reach
+   * this component's state directly) — clear the header on receipt. */
+  useEffect(() => {
+    const onSignedOut = () => setMe(null);
+    window.addEventListener("monarchplay:signed-out", onSignedOut);
+    return () => window.removeEventListener("monarchplay:signed-out", onSignedOut);
+  }, []);
   useEffect(() => {
     if (searchOpen) searchRef.current?.focus();
   }, [searchOpen]);
 
   const openAuth = (mode: "login" | "register") => { setAuthMode(mode); setAuthOpen(true); setMenuOpen(false); };
+
+  /** Log out — POST /api/auth/logout clears the session cookie, then
+   * the header flips to the signed-out state and the user lands on
+   * home. Full logout must be reachable: before this there was no
+   * logout control anywhere in the UI (2026-12-05). */
+  const logOut = async () => {
+    await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    setMe(null);
+    setMenuOpen(false);
+    router.push("/");
+    router.refresh();
+  };
 
   const results = q.trim()
     ? TILE_GAMES.filter((g) => g.name.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 6)
@@ -137,6 +157,12 @@ export default function Shell({ children }: { children: ReactNode }) {
                   </Link>
                 );
               })}
+              {me && (
+                <button type="button" onClick={() => void logOut()}
+                  style={{ display: "block", width: "100%", textAlign: "left", padding: "11px 4px", fontWeight: 700, fontSize: 15, color: "var(--lose, var(--color-lose))", background: "transparent", border: 0, borderBottom: "1px solid var(--border-soft)", cursor: "pointer", font: "inherit" }}>
+                  Log out
+                </button>
+              )}
             </nav>
           )}
 

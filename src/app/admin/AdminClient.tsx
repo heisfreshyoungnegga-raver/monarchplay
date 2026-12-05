@@ -227,7 +227,7 @@ function StaffAdminClient() {
           <div className="mp-table-wrap"><table className="mp-table"><thead><tr><th>Player</th><th>Amount</th><th>Method</th><th>Status</th><th>When</th><th></th></tr></thead>
             <tbody>{withdrawals.map((w) => (
               <tr key={w.id}><td>{w.user.name}<br /><span style={{ color: "var(--text-2, var(--color-muted))", fontSize: 12 }}>{w.user.email}</span></td><td>GH₵ {w.amount.toFixed(2)}</td><td>{w.method}</td><td><span className="mp-pill">{w.status}</span></td><td>{new Date(w.createdAt).toLocaleDateString()}</td>
-                <td style={{ whiteSpace: "nowrap" }}>{w.status === "pending" && <><button className="btn-gold apx-btn-primary" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => void reviewWithdrawal(w.id, "approve")}>Approve</button> <button className="btn-ghost" style={{ padding: "6px 12px", minHeight: 44 }} onClick={() => void reviewWithdrawal(w.id, "reject")}>Reject</button></>}</td></tr>
+                <td style={{ whiteSpace: "nowrap" }}>{w.status === "pending" && <><button className="btn-gold apx-btn-primary" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => void reviewWithdrawal(w.id, "approve")}>Approve</button> <button className="btn-ghost" style={{ padding: "6px 12px", minHeight: 44 }} onClick={() => void reviewWithdrawal(w.id, "reject")}>Reject</button></>}{w.status === "admin_approved" && <span style={{ fontSize: 12, color: "var(--text-2, var(--color-muted))" }}>Awaiting owner — no action here</span>}</td></tr>
             ))}</tbody></table>
             {withdrawals.length === 0 && <p style={{ padding: 16, color: "var(--text-2, var(--color-muted))" }}>No withdrawals.</p>}
           </div>

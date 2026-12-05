@@ -180,6 +180,28 @@ export function useBalance() {
       prev ? { cash: cash ?? prev.cash, coins: coins ?? prev.coins } : prev,
     );
   }, []);
+  // A deposit made through the header modal (DepositModal) must refresh
+  // every balance on screen without a reload — same pattern as the
+  // "monarchplay:signed-out" event the Shell listens for.
+  const refetch = useCallback(() => {
+    fetch("/api/auth/me")
+      .then((r) => r.json())
+      .then((d) => {
+        const user = asRecord(d)?.user;
+        if (user) {
+          setBalanceState({
+            cash: Number(asRecord(user)?.cash ?? 0),
+            coins: Number(asRecord(user)?.coins ?? 0),
+          });
+          setSignedIn(true);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
+  useEffect(() => {
+    window.addEventListener("monarchplay:deposited", refetch);
+    return () => window.removeEventListener("monarchplay:deposited", refetch);
+  }, [refetch]);
   return { balance, applyBalance: apply, signedIn };
 }
 
@@ -227,7 +249,9 @@ export function ResultBanner({
   currency: Currency;
   detail?: string;
 }) {
-  const color = won ? "var(--win, var(--color-win))" : "var(--lose, var(--color-lose))";
+  // A ×1 round with a payout returns the stake — a push, not a loss.
+  const push = !won && multiplier === 1 && payout > 0;
+  const color = won ? "var(--win, var(--color-win))" : push ? "var(--gold-2, var(--color-gold-2))" : "var(--lose, var(--color-lose))";
   return (
     <div
       role="status"
@@ -236,12 +260,12 @@ export function ResultBanner({
         padding: "12px 14px",
         borderRadius: 12,
         border: `1px solid ${color}`,
-        background: won ? "rgba(62,217,126,.08)" : "rgba(255,138,128,.07)",
+        background: won ? "rgba(62,217,126,.08)" : push ? "rgba(242,194,48,.08)" : "rgba(255,138,128,.07)",
         textAlign: "center",
       }}
     >
       <div style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 800, color, textTransform: "uppercase" }}>
-        {won ? `You won ${fmtAmount(payout, currency)}` : "No win this round"}
+        {won ? `You won ${fmtAmount(payout, currency)}` : push ? "Stake returned" : "No win this round"}
       </div>
       <div style={{ fontSize: 13, color: "var(--text-2, var(--color-muted))", marginTop: 4 }}>
         Stake {fmtAmount(stake, currency)} · {fmtMult(multiplier)}

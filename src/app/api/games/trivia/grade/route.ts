@@ -9,7 +9,7 @@ import { consumeTriviaRound } from "../questions/route";
 /**
  * POST /api/games/trivia/grade — grade a dealt round.
  * Request: { roundToken, answers[10] } (answers in question order).
- * Payout: 7→10, 9→15, 10→25 coins; anything else → 0.
+ * Payout: 7→10, 8→12, 9→15, 10→25 coins; anything else → 0.
  * Entry 5 coins debited + payout credited in ONE transaction, and the
  * round is recorded as a GameResult (so /api/games/stats sees it).
  */
@@ -19,6 +19,7 @@ export const TRIVIA_ENTRY_COINS = 5;
 function triviaPayout(correct: number): number {
   if (correct === 10) return 25;
   if (correct === 9) return 15;
+  if (correct === 8) return 12;
   if (correct === 7) return 10;
   return 0;
 }

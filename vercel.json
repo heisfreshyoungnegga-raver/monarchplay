@@ -1,0 +1,1 @@
+{"crons":[{"path":"/api/sports/settle","schedule":"*/5 * * * *"}]}

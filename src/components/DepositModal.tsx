@@ -49,6 +49,11 @@ export default function DepositModal({ open, onClose, signedIn, onNeedAuth, onDe
       const data = await res.json();
       if (!res.ok) { setNote(data.error ?? "Deposit failed. Try again."); return; }
       toast(`Deposited GH₵ ${total.toFixed(2)} via ${network}`, "win");
+      /* Broadcast so every balance surface (header chip, wallet card,
+       * account balances) refetches — the modal cannot reach their
+       * state directly. Success only: the error paths above return
+       * before this line. */
+      window.dispatchEvent(new Event("monarchplay:deposited"));
       onDeposited?.();
       onClose();
     } catch {

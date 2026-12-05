@@ -78,6 +78,8 @@ function defaultBet(slug: string): Record<string, unknown> {
       return { horse: 0 };
     case "penalty-shoot-out":
       return { shots: [2, 2, 2, 2, 2] };
+    case "mines":
+      return { cells: 25, mines: 3 };
     default:
       return {};
   }
@@ -140,6 +142,8 @@ export default function ChanceRoom({ game, minStake }: RoomProps) {
   }
 
   const Stage = STAGES[game.slug] ?? GenericStage;
+  // A ×1 round with a payout returns the stake — a push, not a loss.
+  const isPush = outcome !== null && !outcome.won && outcome.multiplier === 1 && outcome.payout > 0;
   const stageProps: StageProps = {
     bet,
     setBet,
@@ -172,8 +176,8 @@ export default function ChanceRoom({ game, minStake }: RoomProps) {
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <BalanceLine balance={balance} currency={game.currency} signedIn={signedIn} />
           {outcome && (
-            <span style={{ fontSize: 13, fontWeight: 800, color: outcome.won ? "var(--win, var(--color-win))" : "var(--lose, var(--color-lose))" }}>
-              Last: {outcome.won ? `+${fmtAmount(outcome.payout, game.currency)}` : "lost"} · {fmtMult(outcome.multiplier)}
+            <span style={{ fontSize: 13, fontWeight: 800, color: outcome.won ? "var(--win, var(--color-win))" : isPush ? "var(--gold-2, var(--color-gold-2))" : "var(--lose, var(--color-lose))" }}>
+              Last: {outcome.won ? `+${fmtAmount(outcome.payout, game.currency)}` : isPush ? "push · stake back" : "lost"} · {fmtMult(outcome.multiplier)}
             </span>
           )}
         </div>
@@ -478,7 +482,7 @@ STAGES["rock-paper-scissors"] = RpsStage;
 
 function RedBlackStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
   const r = outcome?.result ?? {};
-  const color = asString(pick(r, ["color", "result"])) ?? "";
+  const color = asString(pick(r, ["drawnColor", "color"])) ?? "";
   const card = pick(r, ["card", "drawnCard"]);
   const revealed = useRevealDelay(animKey, outcome);
   const colorVal = asString(bet.color) ?? "red";
@@ -519,8 +523,8 @@ STAGES["red-or-black"] = RedBlackStage;
 
 function HiLoStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
   const r = outcome?.result ?? {};
-  const card = pick(r, ["card", "nextCard", "drawnCard"]);
-  const prev = pick(r, ["previousCard", "currentCard", "baseCard"]);
+  const prev = pick(r, ["firstCard", "previousCard", "currentCard", "baseCard"]);
+  const card = pick(r, ["secondCard", "card", "nextCard", "drawnCard"]);
   const revealed = useRevealDelay(animKey, outcome);
   const guess = asString(bet.guess) ?? "higher";
   return (
@@ -562,8 +566,8 @@ STAGES["hi-lo"] = HiLoStage;
 
 function PickABoxStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
   const r = outcome?.result ?? {};
-  const found = pick(r, ["found", "won"]) === true;
-  const boxes = asNumberArray(pick(r, ["boxes"])) ?? asStringArray(pick(r, ["boxes"]))?.map(Number) ?? null;
+  const found = outcome?.won ?? false;
+  const goldBox = asNumber(pick(r, ["goldBox"]));
   const revealed = useRevealDelay(animKey, outcome);
   const box = asNumber(bet.box) ?? 0;
   return (
@@ -573,7 +577,7 @@ function PickABoxStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
         {[0, 1, 2, 3, 4].map((i) => {
           const isPicked = box === i;
           const show = outcome && revealed;
-          const isGold = show && (boxes ? boxes[i] === 1 : isPicked && found);
+          const isGold = show && goldBox === i;
           return (
             <button
               key={i}
@@ -1005,7 +1009,15 @@ function BaccaratStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
   const r = outcome?.result ?? {};
   const playerTotal = asNumber(pick(r, ["playerTotal", "player", "playerScore"]));
   const bankerTotal = asNumber(pick(r, ["bankerTotal", "banker", "bankerScore"]));
-  const winner = asString(pick(r, ["winner", "result", "side"])) ?? "";
+  // The server sends no winner — derive it from the totals.
+  const winner =
+    playerTotal !== undefined && bankerTotal !== undefined
+      ? playerTotal > bankerTotal
+        ? "player"
+        : playerTotal < bankerTotal
+          ? "banker"
+          : "tie"
+      : "";
   const revealed = useRevealDelay(animKey, outcome);
   const side = asString(bet.side) ?? "player";
   return (
@@ -1050,8 +1062,8 @@ STAGES["baccarat"] = BaccaratStage;
 
 function ThreeCardStage({ outcome, animKey }: StageProps) {
   const r = outcome?.result ?? {};
-  const hand = asStringArray(pick(r, ["hand", "cards"])) ?? null;
-  const handName = asString(pick(r, ["handName", "handRank", "result"])) ?? "";
+  const cards = asStringArray(pick(r, ["cards"])) ?? null;
+  const handName = asString(pick(r, ["hand"])) ?? "";
   const revealed = useRevealDelay(animKey, outcome);
   return (
     <div>
@@ -1063,8 +1075,8 @@ function ThreeCardStage({ outcome, animKey }: StageProps) {
             <div style={{ animation: "mp-flip 900ms ease" }}><PlayingCard label="?" /></div>
             <div style={{ animation: "mp-flip 900ms ease" }}><PlayingCard label="?" /></div>
           </>
-        ) : outcome && hand ? (
-          hand.map((c, i) => <PlayingCard key={i} label={cardLabel(c)} />)
+        ) : outcome && cards ? (
+          cards.map((c, i) => <PlayingCard key={i} label={cardLabel(c)} />)
         ) : (
           <>
             <PlayingCard label="?" />
@@ -1185,27 +1197,47 @@ STAGES["blackjack-vip"] = BlackjackStage;
 
 function TexasStage({ outcome, animKey }: StageProps) {
   const r = outcome?.result ?? {};
-  const hand = asStringArray(pick(r, ["hand", "cards", "bestHand"])) ?? null;
-  const handName = asString(pick(r, ["handName", "handRank", "result"])) ?? "";
+  const playerCards = asStringArray(pick(r, ["playerCards", "cards", "hand"])) ?? null;
+  const dealerCards = asStringArray(pick(r, ["dealerCards"])) ?? null;
+  const playerHandName = asString(pick(r, ["playerHand"])) ?? "";
+  const houseHandName = asString(pick(r, ["houseHand"])) ?? "";
   const revealed = useRevealDelay(animKey, outcome);
   return (
     <div>
-      <StageHint>Best hand wins — press Play to deal five cards.</StageHint>
-      <div style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 16, minHeight: 84, flexWrap: "wrap" }}>
+      <StageHint>Best hand wins — press Play to deal five cards each.</StageHint>
+      <div style={sectionLabel}>Your hand</div>
+      <div style={{ display: "flex", justifyContent: "center", gap: 8, minHeight: 84, flexWrap: "wrap" }}>
         {outcome && !revealed ? (
           [0, 1, 2, 3, 4].map((i) => (
             <div key={i} style={{ animation: "mp-flip 900ms ease" }}>
               <PlayingCard label="?" />
             </div>
           ))
-        ) : outcome && hand ? (
-          hand.map((c, i) => <PlayingCard key={i} label={cardLabel(c)} />)
+        ) : outcome && playerCards ? (
+          playerCards.map((c, i) => <PlayingCard key={i} label={cardLabel(c)} />)
         ) : (
           [0, 1, 2, 3, 4].map((i) => <PlayingCard key={i} label="?" />)
         )}
       </div>
-      {outcome && revealed && handName && (
-        <p style={{ textAlign: "center", fontSize: 15, fontWeight: 800, marginTop: 10 }}>{handName}</p>
+      {outcome && revealed && playerHandName && (
+        <p style={{ textAlign: "center", fontSize: 15, fontWeight: 800, marginTop: 10 }}>{playerHandName}</p>
+      )}
+      <div style={sectionLabel}>House hand</div>
+      <div style={{ display: "flex", justifyContent: "center", gap: 8, minHeight: 84, flexWrap: "wrap" }}>
+        {outcome && !revealed ? (
+          [0, 1, 2, 3, 4].map((i) => (
+            <div key={i} style={{ animation: "mp-flip 900ms ease" }}>
+              <PlayingCard label="?" />
+            </div>
+          ))
+        ) : outcome && dealerCards ? (
+          dealerCards.map((c, i) => <PlayingCard key={i} label={cardLabel(c)} />)
+        ) : (
+          [0, 1, 2, 3, 4].map((i) => <PlayingCard key={i} label="?" />)
+        )}
+      </div>
+      {outcome && revealed && houseHandName && (
+        <p style={{ textAlign: "center", fontSize: 15, fontWeight: 800, marginTop: 10 }}>{houseHandName}</p>
       )}
     </div>
   );
@@ -1311,8 +1343,8 @@ const PENALTY_LADDER = [1.56, 2.6, 4.16, 7.28, 12.5];
 
 function PenaltyStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
   const r = outcome?.result ?? {};
-  const shots = asNumberArray(pick(r, ["shots", "results"])) ?? null;
-  const goals = asNumber(pick(r, ["goals", "scored"])) ?? (shots ? shots.filter((s) => s === 1).length : undefined);
+  const outcomes = asStringArray(pick(r, ["outcomes"])) ?? null;
+  const goals = asNumber(pick(r, ["goals"])) ?? (outcomes ? outcomes.filter((o) => o === "goal").length : undefined);
   const revealed = useRevealDelay(animKey, outcome, 1400);
   const chosen = (Array.isArray(bet.shots) ? (bet.shots as unknown[]) : []).map((s) => Number(s)) as number[];
   const [shotIdx, setShotIdx] = useState(0);
@@ -1363,7 +1395,7 @@ function PenaltyStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
       </div>
       <div style={{ display: "flex", gap: 6, marginTop: 22 }}>
         {PENALTY_LADDER.map((m, i) => {
-          const made = shots ? shots[i] === 1 : false;
+          const made = outcomes ? outcomes[i] === "goal" : false;
           const done = outcome ? i < shown : false;
           return (
             <div
@@ -1399,25 +1431,32 @@ STAGES["penalty-shoot-out"] = PenaltyStage;
 function MinesStage({ bet, setBet, outcome, playing, animKey, play }: StageProps) {
   const r = outcome?.result ?? {};
   const minePositions = asNumberArray(pick(r, ["minePositions", "mines", "mineCells"])) ?? null;
+  const safeCount = asNumber(pick(r, ["safeCount"])) ?? 0;
   const revealed = useRevealDelay(animKey, outcome);
-  const [selected, setSelected] = useState<number[]>([]);
   const mineCount = asNumber(bet.mines) ?? 3;
-  const hitMine = minePositions !== null && selected.some((c) => minePositions.includes(c));
-  const safeCount = minePositions !== null ? selected.filter((c) => !minePositions.includes(c)).length : 0;
-
-  function toggleCell(i: number) {
-    if (playing || outcome) return;
-    setSelected((prev) => (prev.includes(i) ? prev.filter((c) => c !== i) : prev.length >= 12 ? prev : [...prev, i]));
+  const mineSet = new Set(minePositions ?? []);
+  // The server reveals safe cells in a shuffled order it does not
+  // return, so the first `safeCount` non-mine cells (by index) are
+  // shown as revealed safe cells.
+  const safeCells = new Set<number>();
+  if (outcome && revealed && minePositions !== null) {
+    let n = 0;
+    for (let i = 0; i < 25 && n < safeCount; i++) {
+      if (!mineSet.has(i)) {
+        safeCells.add(i);
+        n++;
+      }
+    }
   }
+  const hitMine = minePositions !== null && safeCount < 25 - minePositions.length;
 
   async function reveal() {
-    if (selected.length === 0) return;
-    await play({ cells: selected, mines: mineCount });
+    await play({ cells: 25, mines: mineCount });
   }
 
   return (
     <div>
-      <StageHint>Choose how many mines, tap cells to mark your path (up to 12), then press Play to reveal them all at once.</StageHint>
+      <StageHint>Choose how many mines, then press Play — the server reveals the board.</StageHint>
       <ChoiceRow
         options={[
           { value: 3, label: "3 mines" },
@@ -1426,54 +1465,46 @@ function MinesStage({ bet, setBet, outcome, playing, animKey, play }: StageProps
         ]}
         value={mineCount}
         onPick={(v) => setBet({ mines: v })}
-        disabled={playing || selected.length > 0}
+        disabled={playing}
       />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 6, marginTop: 12 }}>
         {Array.from({ length: 25 }, (_, i) => {
-          const isSel = selected.includes(i);
-          const isMine = outcome && revealed && minePositions?.includes(i);
-          const isSafe = outcome && revealed && isSel && !minePositions?.includes(i);
+          const isMine = outcome && revealed && mineSet.has(i);
+          const isSafe = outcome && revealed && safeCells.has(i);
           return (
-            <button
+            <div
               key={i}
-              type="button"
-              onClick={() => toggleCell(i)}
-              disabled={playing}
               style={{
                 aspectRatio: "1",
                 borderRadius: 8,
-                border: `1px solid ${isSel ? "var(--gold, var(--color-gold))" : "var(--border-soft, var(--color-line-soft))"}`,
+                border: "1px solid var(--border-soft, var(--color-line-soft))",
                 background: isMine
                   ? "rgba(255,138,128,.3)"
                   : isSafe
                     ? "rgba(62,217,126,.25)"
-                    : isSel
-                      ? "rgba(242,194,48,.2)"
-                      : "var(--bg-odds, rgba(255,246,216,.05))",
+                    : "var(--bg-odds, rgba(255,246,216,.05))",
                 color: "var(--text, var(--color-ice))",
                 fontSize: 18,
                 fontWeight: 800,
-                cursor: "pointer",
+                display: "grid",
+                placeItems: "center",
                 animation: outcome && revealed && (isMine || isSafe) ? "mp-pop 300ms ease" : undefined,
               }}
-              aria-label={`Cell ${i + 1}${isSel ? " selected" : ""}`}
+              aria-label={`Cell ${i + 1}${isMine ? " mine" : isSafe ? " safe" : ""}`}
             >
-              {isMine ? "✕" : isSafe ? "◆" : isSel ? "·" : ""}
-            </button>
+              {isMine ? "✕" : isSafe ? "◆" : ""}
+            </div>
           );
         })}
       </div>
       <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-        <button type="button" className="btn-glass apx-btn-secondary" style={{ flex: 1 }} onClick={() => setSelected([])} disabled={playing || selected.length === 0}>
-          Clear ({selected.length})
-        </button>
-        <button type="button" className="btn-gold apx-btn-primary" style={{ flex: 2 }} onClick={reveal} disabled={playing || selected.length === 0}>
-          Reveal {selected.length} cell{selected.length === 1 ? "" : "s"}
+        <button type="button" className="btn-gold apx-btn-primary" style={{ flex: 1 }} onClick={reveal} disabled={playing}>
+          Reveal the board
         </button>
       </div>
       {outcome && revealed && (
         <p style={{ textAlign: "center", color: "var(--text-2, var(--color-muted))", fontSize: 13, marginTop: 10 }}>
-          {hitMine ? `Mine hit — ${safeCount} safe cell${safeCount === 1 ? "" : "s"} before it` : `${safeCount} safe cells, no mine hit`}
+          {hitMine ? `Mine hit — ${safeCount} safe cell${safeCount === 1 ? "" : "s"} before it` : `${safeCount} safe cells revealed`}
         </p>
       )}
     </div>
@@ -1483,7 +1514,7 @@ STAGES["mines"] = MinesStage;
 
 /* ---------------- plinko ---------------- */
 
-const PLINKO_BINS = [29, 5, 2, 1, 0.5, 1, 2, 5, 29];
+const PLINKO_BINS = [29, 9, 4, 2, 1, 2, 4, 9, 29];
 
 function PlinkoStage({ outcome, playing, animKey }: StageProps) {
   const r = outcome?.result ?? {};
@@ -1566,7 +1597,12 @@ STAGES["plinko"] = PlinkoStage;
 
 function LimboStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
   const r = outcome?.result ?? {};
-  const rolled = asNumber(pick(r, ["rolled", "result", "multiplier", "value"]));
+  // Server sends `roll` (a 0–1 fraction) and `rolledMultiplier`
+  // (0.97 / roll, 2dp). Prefer the server value; otherwise derive it.
+  const rolledMultiplier = asNumber(pick(r, ["rolledMultiplier"]));
+  const roll = asNumber(pick(r, ["roll", "rolled"]));
+  const rolled =
+    rolledMultiplier ?? (roll !== undefined && roll > 0 ? Math.round((0.97 / roll) * 100) / 100 : undefined);
   const revealed = useRevealDelay(animKey, outcome);
   const target = asNumber(bet.target) ?? 2;
   return (
@@ -1618,7 +1654,7 @@ const TOWER_STEPS = [1, 1.5, 2, 2.8, 3.8, 5, 6.5, 8, 9, 10];
 
 function TowerStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
   const r = outcome?.result ?? {};
-  const reached = asNumber(pick(r, ["stepReached", "step", "reached", "level"]));
+  const reached = asNumber(pick(r, ["stepReached", "reached", "step", "level"]));
   const survived = pick(r, ["survived", "safe"]) === true || (outcome?.won ?? false);
   const revealed = useRevealDelay(animKey, outcome);
   const step = asNumber(bet.step) ?? 3;
@@ -1671,8 +1707,8 @@ STAGES["tower-climb"] = TowerStage;
 
 function CatchStage({ outcome, animKey }: StageProps) {
   const r = outcome?.result ?? {};
-  const catches = asNumber(pick(r, ["catches", "caught", "fish"])) ?? null;
-  const golden = pick(r, ["golden", "goldenKoi", "koi"]) === true;
+  const fish = asString(pick(r, ["catch"])) ?? "";
+  const golden = fish === "Golden Koi";
   const revealed = useRevealDelay(animKey, outcome);
   return (
     <div>
@@ -1684,7 +1720,7 @@ function CatchStage({ outcome, animKey }: StageProps) {
           <div style={{ textAlign: "center", animation: "mp-pop 300ms ease" }}>
             <div style={{ fontSize: 40 }}>{golden ? "🐟✨" : "🐟"}</div>
             <div style={{ marginTop: 6, fontSize: 14, fontWeight: 800 }}>
-              {catches !== null ? `${catches} fish caught` : "Catch!"}
+              {fish || "Catch!"}
               {golden ? " — golden koi!" : ""}
             </div>
           </div>
@@ -1761,8 +1797,8 @@ STAGES["gold-rush-derby"] = DerbyStage;
 
 function JacksStage({ outcome, playing, animKey, play, registerPlay, setPlayLabel }: StageProps) {
   const r = outcome?.result ?? {};
-  const hand = asStringArray(pick(r, ["hand", "cards"])) ?? null;
-  const handName = asString(pick(r, ["handName", "handRank", "result"])) ?? "";
+  const cards = asStringArray(pick(r, ["cards"])) ?? null;
+  const handName = asString(pick(r, ["hand"])) ?? "";
   const [dealt, setDealt] = useState(false);
   const [holds, setHolds] = useState<number[]>([]);
   const revealed = useRevealDelay(animKey, outcome);
@@ -1803,8 +1839,8 @@ function JacksStage({ outcome, playing, animKey, play, registerPlay, setPlayLabe
               <PlayingCard label="?" />
             </div>
           ))
-        ) : outcome && hand ? (
-          hand.map((c, i) => {
+        ) : outcome && cards ? (
+          cards.map((c, i) => {
             const held = holds.includes(i);
             return (
               <button

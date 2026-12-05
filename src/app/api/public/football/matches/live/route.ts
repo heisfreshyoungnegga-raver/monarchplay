@@ -8,7 +8,7 @@ export async function GET() {
   try {
     const items = await cached("live", 30000, async () => {
       const raw = await fetchMatches({
-        dates: dayRange(0, 0),
+        dates: dayRange(-1, 0),
         states: new Set(["in"]),
         market: "match_result",
       });

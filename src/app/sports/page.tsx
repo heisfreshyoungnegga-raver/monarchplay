@@ -17,7 +17,18 @@ export default function SportsPage() {
   const [leagueFilter, setLeagueFilter] = useState("all");
 
   useEffect(() => {
-    fetchMatches("upcoming").then((m) => { setMatches(m); setLoaded(true); }).catch(() => setLoaded(true));
+    const load = () =>
+      fetchMatches("upcoming").then((m) => { setMatches(m); setLoaded(true); }).catch(() => setLoaded(true));
+    load();
+    // A match that kicked off while the tab sat open must stop showing
+    // as "upcoming" without a manual refresh.
+    const refetch = () => { if (document.visibilityState === "visible") load(); };
+    document.addEventListener("visibilitychange", refetch);
+    window.addEventListener("focus", refetch);
+    return () => {
+      document.removeEventListener("visibilitychange", refetch);
+      window.removeEventListener("focus", refetch);
+    };
   }, []);
 
   const leagues = useMemo(() => [...new Set(matches.map((m) => m.league))].sort(), [matches]);

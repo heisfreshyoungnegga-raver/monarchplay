@@ -16,9 +16,10 @@ type Tab = "all" | "open" | "won" | "lost";
 
 /**
  * My Bets — bets and results. Two real sources, nothing invented:
- * sports bets from GET /api/sports/bets (with cash-out for open bets)
- * and casino per-game stats from GET /api/games/stats. Booking-code
- * entry loads a shared slip by code. Sign-in gate when logged out.
+ * sports bets from GET /api/sports/my-bets (with cash-out for open bets;
+ * legs carry the live/final score + match status) and casino per-game
+ * stats from GET /api/games/stats. Booking-code entry loads a shared
+ * slip by code. Sign-in gate when logged out.
  */
 export default function MyBetsPage() {
   const { loadSelections } = useSlip();
@@ -35,10 +36,16 @@ export default function MyBetsPage() {
 
   useEffect(() => {
     fetch("/api/auth/me").then((r) => r.json()).then((d) => setSignedIn(!!d.user)).catch(() => setSignedIn(false));
-    fetchMyBets().then((b) => { setBets(b); setBetsLoaded(true); }).catch(() => setBetsLoaded(true));
+    // Bets refetch every 30s (same pattern as /live) so live scores and
+    // settled statuses land without a manual refresh.
+    const loadBets = () =>
+      fetchMyBets().then((b) => { setBets(b); setBetsLoaded(true); }).catch(() => setBetsLoaded(true));
+    loadBets();
+    const t = window.setInterval(loadBets, 30000);
     fetch("/api/games/stats").then((r) => (r.ok ? r.json() : null)).then((j) => {
       if (Array.isArray(j?.stats)) setStats(j.stats);
     }).catch(() => {});
+    return () => window.clearInterval(t);
   }, []);
 
   const filtered = bets.filter((b) => {
@@ -164,7 +171,14 @@ export default function MyBetsPage() {
               </div>
               {b.selections.map((s) => (
                 <div key={s.matchId} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "8px 0", borderTop: "1px solid var(--border-soft)", fontSize: 14 }}>
-                  <span>{s.home} vs {s.away} <span style={{ color: "var(--text-3)" }}>· {s.league}</span></span>
+                  <span>{s.home} vs {s.away} <span style={{ color: "var(--text-3)" }}>· {s.league}</span>
+                    {s.scoreHome !== null && s.scoreHome !== undefined && s.scoreAway !== null && s.scoreAway !== undefined && (
+                      <span style={{ color: "var(--color-gold-2)", fontWeight: 800 }}> · {s.scoreHome}–{s.scoreAway}</span>
+                    )}
+                    {s.matchStatus && (
+                      <span style={{ color: "var(--text-3)" }}> · {s.matchStatus === "LIVE" ? "LIVE" : s.matchStatus === "COMPLETED" ? "FT" : s.matchStatus === "CANCELLED" ? "Cancelled" : "Upcoming"}</span>
+                    )}
+                  </span>
                   <strong style={{ color: "var(--color-gold-2)", whiteSpace: "nowrap" }}>{s.pick} @ {s.odd.toFixed(2)}</strong>
                 </div>
               ))}

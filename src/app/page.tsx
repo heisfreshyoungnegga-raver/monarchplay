@@ -126,6 +126,22 @@ export default function HomePage() {
     }).catch(() => {});
   }, []);
 
+  // Featured rail refetch: a match that kicked off while the tab sat
+  // open must stop showing as "upcoming" without a manual refresh.
+  useEffect(() => {
+    const refetch = () => {
+      if (document.visibilityState === "visible") {
+        fetchMatches("featured").then((m) => setFeatured(m)).catch(() => {});
+      }
+    };
+    document.addEventListener("visibilitychange", refetch);
+    window.addEventListener("focus", refetch);
+    return () => {
+      document.removeEventListener("visibilitychange", refetch);
+      window.removeEventListener("focus", refetch);
+    };
+  }, []);
+
   const dismiss = (id: string) => {
     const next = new Set(dismissed);
     next.add(id);

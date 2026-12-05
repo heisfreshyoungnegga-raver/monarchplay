@@ -59,6 +59,26 @@ export default function WalletPage() {
     return () => { cancelled = true; };
   }, [fetchWalletData]);
 
+  /* A deposit made through the header modal credits server-side but
+   * this page never refetches — listen for its broadcast and reload
+   * the wallet + ledger the same way the mount effect does. */
+  useEffect(() => {
+    let cancelled = false;
+    const onDeposited = () => {
+      fetchWalletData()
+        .then((d) => {
+          if (cancelled) return;
+          if (d.signedOut) { setSignedIn(false); return; }
+          setWallet(d.wallet);
+          setRows(d.rows);
+          setError("");
+        })
+        .catch((e) => { if (!cancelled) setError(e instanceof Error ? e.message : "Could not load wallet"); });
+    };
+    window.addEventListener("monarchplay:deposited", onDeposited);
+    return () => { cancelled = true; window.removeEventListener("monarchplay:deposited", onDeposited); };
+  }, [fetchWalletData]);
+
   async function submit() {
     setMsg(""); setBusy(true);
     try {

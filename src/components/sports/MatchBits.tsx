@@ -53,7 +53,7 @@ export function MatchRow({ match }: { match: SportsMatch }) {
       <div className="rg-match-teams">
         <div className="rg-match-kickoff">
           {live ? (
-            <span className="rg-minute">{match.minute ?? "LIVE"}</span>
+            <span className="rg-minute">{match.minute || "LIVE"}</span>
           ) : finished ? (
             "Full time"
           ) : (
@@ -100,7 +100,7 @@ export function MatchCard({ match }: { match: SportsMatch }) {
       <div style={{ fontSize: 13, color: "var(--text-2)" }}>
         {live ? (
           <>
-            <span className="rg-minute">{match.minute ?? "LIVE"}</span>
+            <span className="rg-minute">{match.minute || "LIVE"}</span>
             {match.homeScore !== null && match.homeScore !== undefined && (
               <span style={{ marginLeft: 8, fontWeight: 800, color: "var(--color-gold-2)" }}>
                 {match.homeScore} – {match.awayScore ?? 0}

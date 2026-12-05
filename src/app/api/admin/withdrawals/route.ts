@@ -1,7 +1,8 @@
 import { requireRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { fail, ok, readJson, toErrorResponse } from "@/lib/http";
-import { dec } from "@/lib/money";
+import { dec, round2, toDecimal } from "@/lib/money";
+import { clampWinnings } from "@/lib/win-logic";
 import { AuthError } from "@/lib/errors";
 
 const OWNER_THRESHOLD = 500; // GH₵ — above this, the owner must approve second
@@ -10,8 +11,13 @@ const OWNER_THRESHOLD = 500; // GH₵ — above this, the owner must approve sec
  * GET /api/admin/withdrawals — my downline's withdrawal queue.
  * POST — decide: approve / reject. Small amounts end at approved;
  * large amounts (>= threshold) go to admin_approved and wait for the
- * owner. Approval moves NO money — the owner pays out. Rejection needs
- * a reason. Every decision writes an AuditLog row.
+ * owner. DEBIT-ON-APPROVAL (Prince order 2026-12-05): the final
+ * approval debits User.cashBalance by the amount in the SAME
+ * transaction as the status flip — approval moves the money, the
+ * owner/admin then pays it out by hand. admin_approved is NOT final
+ * and debits nothing; the owner debits on finalize (see
+ * /api/owner/withdrawals). Rejection needs a reason. Every decision
+ * writes an AuditLog row.
  */
 export async function GET() {
   try {
@@ -54,16 +60,51 @@ export async function POST(req: Request) {
       return ok({ ok: true, status: "rejected" });
     }
     // Approve: small amounts finish here; large ones need the owner.
+    // DEBIT-ON-APPROVAL semantics (W1): cashBalance is debited EXACTLY
+    // ONCE, only on the transition into "approved", in the same
+    // transaction as the status flip. admin_approved debits nothing.
+    // Exactly-once is enforced two ways: the status guard above 409s
+    // unless the row is pending/admin_approved, so this branch can only
+    // run once per withdrawal; and the debit + flip are one transaction,
+    // so a failure rolls both back together. The ledger (src/lib/ledger.ts)
+    // already shows -amount only for approved rows and 0 for
+    // pending/admin_approved, and the request route debits nothing — so
+    // no ledger row is written here; debit and ledger display agree by
+    // construction. The balance guard is atomic (updateMany with a
+    // cashBalance >= amount condition), so concurrent approvals of
+    // OTHER withdrawals for the same player cannot push the balance
+    // negative; a failed guard 400s and leaves the status unchanged.
     const large = dec(w.amount) >= OWNER_THRESHOLD;
     const next = large ? "admin_approved" : "approved";
+    if (next === "approved") {
+      const amount = dec(w.amount);
+      await prisma.$transaction(async (tx) => {
+        const debited = await tx.user.updateMany({
+          where: { id: w.userId, cashBalance: { gte: toDecimal(amount) } },
+          data: { cashBalance: { decrement: toDecimal(amount) } },
+        });
+        if (debited.count === 0) {
+          throw new AuthError(400, "Insufficient cash balance — the player's balance no longer covers this withdrawal");
+        }
+        const u = await tx.user.findUnique({ where: { id: w.userId }, select: { cashBalance: true } });
+        if (!u) throw new AuthError(404, "Player not found");
+        // Keep the WinWallet invariant (0 <= winnings <= cashBalance)
+        // after the debit, like every other cash debit path.
+        await clampWinnings(tx, w.userId, dec(u.cashBalance));
+        await tx.withdrawal.update({
+          where: { id: w.id },
+          data: { status: "approved", adminApprovedAt: new Date(), decidedBy: user.id, decidedAt: new Date() },
+        });
+        await tx.auditLog.create({ data: { actorId: user.id, action: "withdrawal.approve", targetId: w.id, detail: `approved — ${round2(amount).toFixed(2)} debited from balance` } });
+      });
+      return ok({ ok: true, status: next, needsOwner: false });
+    }
     await prisma.$transaction([
       prisma.withdrawal.update({
         where: { id: w.id },
-        data: next === "approved"
-          ? { status: "approved", adminApprovedAt: new Date(), decidedBy: user.id, decidedAt: new Date() }
-          : { status: "admin_approved", adminApprovedAt: new Date(), decidedBy: user.id },
+        data: { status: "admin_approved", adminApprovedAt: new Date(), decidedBy: user.id },
       }),
-      prisma.auditLog.create({ data: { actorId: user.id, action: "withdrawal.approve", targetId: w.id, detail: large ? "admin approval — awaiting owner" : "approved" } }),
+      prisma.auditLog.create({ data: { actorId: user.id, action: "withdrawal.approve", targetId: w.id, detail: "admin approval — awaiting owner" } }),
     ]);
     return ok({ ok: true, status: next, needsOwner: large });
   } catch (err) {

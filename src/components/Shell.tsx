@@ -78,6 +78,15 @@ export default function Shell({ children }: { children: ReactNode }) {
     window.addEventListener("monarchplay:signed-out", onSignedOut);
     return () => window.removeEventListener("monarchplay:signed-out", onSignedOut);
   }, []);
+  /* A deposit made through the header modal (or anywhere else that
+   * broadcasts it) credits server-side — refetch /api/auth/me so the
+   * header balance chip never shows a stale amount. Same pattern as
+   * the signed-out listener above. */
+  useEffect(() => {
+    const onDeposited = () => refreshMe();
+    window.addEventListener("monarchplay:deposited", onDeposited);
+    return () => window.removeEventListener("monarchplay:deposited", onDeposited);
+  }, []);
   useEffect(() => {
     if (searchOpen) searchRef.current?.focus();
   }, [searchOpen]);

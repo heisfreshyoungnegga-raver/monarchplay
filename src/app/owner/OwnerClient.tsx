@@ -9,6 +9,7 @@ interface AdminRow { id: string; name: string; email: string; commissionPct: num
 interface GameRow { slug: string; name: string; maxMultiplier: number; visible: boolean; killed: boolean; winChancePct: number | null; playGated: boolean }
 interface PayoutRequest { id: string; admin: { id: string; name: string; email: string | null }; amount: number; method: string; network: string | null; phoneNumber: string | null; accountName: string | null; accountNumber: string | null; status: string; reason: string | null; reference: string | null; createdAt: string; decidedAt: string | null; paidAt: string | null }
 interface PerAdminPayout { admin: { id: string; name: string; email: string | null; commissionPct: number | null; active: boolean }; earned: number; paid: number; requested: number; available: number; pendingCount: number; pendingAmount: number }
+interface OwnerWithdrawal { id: string; amount: number; method: string; status: string; fiatCurrency: string; createdAt: string; user: { id: string; name: string; email: string | null; phone: string | null }; account: { type: string | null; name: string | null; detail: string | null } }
 
 type Tab = "dashboard" | "games" | "admins" | "dials" | "analytics" | "sports" | "payouts";
 
@@ -44,6 +45,9 @@ export default function OwnerClient() {
   const [payoutRequests, setPayoutRequests] = useState<PayoutRequest[]>([]);
   const [perAdminPayouts, setPerAdminPayouts] = useState<PerAdminPayout[]>([]);
   const [payoutTotals, setPayoutTotals] = useState<{ pending: { count: number; amount: number }; approved: { count: number; amount: number }; paid: { count: number; amount: number } } | null>(null);
+  const [ownerWithdrawals, setOwnerWithdrawals] = useState<OwnerWithdrawal[]>([]);
+  const [settleMsg, setSettleMsg] = useState("");
+  const [settling, setSettling] = useState(false);
 
   useEffect(() => {
     fetch("/api/owner/dashboard-stats").then((r) => r.json()).then(setStats).catch(() => {});
@@ -53,7 +57,7 @@ export default function OwnerClient() {
   useEffect(() => {
     if (tab === "games") fetch("/api/owner/games").then((r) => r.json()).then((d) => setGames(d.games ?? []));
     if (tab === "admins") fetch("/api/owner/admins").then((r) => r.json()).then((d) => setAdmins(d.admins ?? []));
-    if (tab === "payouts") fetch("/api/owner/payout-requests").then((r) => r.json()).then((d) => { setPayoutRequests(d.requests ?? []); setPerAdminPayouts(d.perAdmin ?? []); setPayoutTotals(d.totals ?? null); }).catch(() => {});
+    if (tab === "payouts") { fetch("/api/owner/payout-requests").then((r) => r.json()).then((d) => { setPayoutRequests(d.requests ?? []); setPerAdminPayouts(d.perAdmin ?? []); setPayoutTotals(d.totals ?? null); }).catch(() => {}); fetch("/api/owner/withdrawals").then((r) => r.json()).then((d) => setOwnerWithdrawals(d.withdrawals ?? [])).catch(() => {}); }
     if (tab === "sports") {
       Promise.all([fetchMatches("live"), fetchMatches("upcoming")]).then(([l, u]) => {
         setLiveMatches(l);
@@ -120,6 +124,39 @@ export default function OwnerClient() {
     setMsg(action === "approve" ? "Payout request approved — pay by hand, then mark it paid." : action === "reject" ? "Payout request rejected." : "Payout marked paid.");
     const fresh = await fetch("/api/owner/payout-requests").then((r) => r.json()).catch(() => null);
     if (fresh) { setPayoutRequests(fresh.requests ?? []); setPerAdminPayouts(fresh.perAdmin ?? []); setPayoutTotals(fresh.totals ?? null); }
+  }
+
+  /** Decide a large player withdrawal (admin_approved). Finalize debits
+   * the player's balance and marks it approved — pay the money out by
+   * hand after that. Reject needs a reason; nothing was debited, so
+   * there is nothing to reverse. */
+  async function decideOwnerWithdrawal(id: string, action: "finalize" | "reject") {
+    let reason: string | undefined;
+    if (action === "reject") {
+      reason = prompt("Rejection reason (shown to the player):") ?? "";
+      if (!reason.trim()) return;
+    }
+    const res = await fetch("/api/owner/withdrawals", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, action, reason }) });
+    const d = await res.json();
+    if (!res.ok) { setMsg(d.error ?? "Action failed."); return; }
+    setMsg(action === "finalize" ? "Withdrawal finalized — balance debited. Pay it out by hand." : "Withdrawal rejected.");
+    setOwnerWithdrawals((w) => w.filter((x) => x.id !== id));
+  }
+
+  /** Settle open sportsbook bets now (same endpoint the 5-minute cron calls). */
+  async function settleNow() {
+    setSettling(true);
+    setSettleMsg("");
+    try {
+      const res = await fetch("/api/sports/settle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}) });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) { setSettleMsg(d.error ?? "Settle failed."); return; }
+      setSettleMsg(`Settled ${d.settled ?? 0} of ${d.checked ?? 0} open bets — ${d.won ?? 0} won, ${d.lost ?? 0} lost, ${d.void ?? 0} void, ${d.stillOpen ?? 0} still open.`);
+    } catch {
+      setSettleMsg("Could not reach the server. Try again.");
+    } finally {
+      setSettling(false);
+    }
   }
 
   const statCells: { label: string; value: string; sub?: string; tone?: "win" | "lose" }[] = stats
@@ -298,7 +335,12 @@ export default function OwnerClient() {
             <p style={{ margin: "8px 0 0", color: "var(--text-2)", fontSize: 14 }}>
               Match + odds management lives in the Admin panel (Matches tab). Sports bet totals land here with the owner sports-bets endpoint — until then, the money picture is the 30-day strip above.
             </p>
-            <Link href="/admin" className="btn-gold" style={{ textDecoration: "none", marginTop: 12 }}>Open Admin → Matches</Link>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginTop: 12 }}>
+              <Link href="/admin" className="btn-gold" style={{ textDecoration: "none" }}>Open Admin → Matches</Link>
+              <button className="btn-ghost" style={{ padding: "6px 14px", minHeight: 44 }} disabled={settling} onClick={() => void settleNow()}>{settling ? "Settling…" : "Settle now"}</button>
+            </div>
+            {settleMsg && <p role="status" style={{ color: "var(--color-gold-2)", fontSize: 14, margin: "10px 0 0" }}>{settleMsg}</p>}
+            <p style={{ margin: "8px 0 0", color: "var(--text-2)", fontSize: 12 }}>Settles every open bet from ESPN results. The 5-minute cron does this automatically — use this button after a finished match.</p>
           </section>
           {!sportsLoaded ? (
             <p style={{ color: "var(--text-2)" }}>Loading matches…</p>
@@ -394,6 +436,26 @@ export default function OwnerClient() {
                 </tr>
               ))}</tbody></table>
               {payoutRequests.length === 0 && <p style={{ padding: 16, color: "var(--text-2, var(--color-muted))" }}>No payout requests yet.</p>}
+            </div>
+          </section>
+          <section className="card apx-card" style={{ padding: 4 }}>
+            <div style={{ padding: "14px 16px 0" }}><strong>Player withdrawals awaiting owner</strong></div>
+            <p style={{ padding: "6px 16px 0", margin: 0, color: "var(--text-2, var(--color-muted))", fontSize: 13 }}>
+              Large withdrawals (≥ GH₵ 500) an admin already approved. Finalizing debits the player&apos;s balance — pay the money out by hand after that.
+            </p>
+            <div className="mp-table-wrap"><table className="mp-table"><thead><tr><th>Date</th><th>Player</th><th>Amount</th><th>Method</th><th></th></tr></thead>
+              <tbody>{ownerWithdrawals.map((w) => (
+                <tr key={w.id}>
+                  <td>{new Date(w.createdAt).toLocaleDateString()}</td>
+                  <td>{w.user.name}<br /><span style={{ color: "var(--text-2, var(--color-muted))", fontSize: 12 }}>{w.user.email}</span></td>
+                  <td>GH₵ {w.amount.toFixed(2)}</td>
+                  <td style={{ fontSize: 13 }}>{[w.method, w.account.name, w.account.detail].filter(Boolean).join(" · ")}</td>
+                  <td style={{ whiteSpace: "nowrap" }}>
+                    <button className="btn-gold apx-btn-primary" style={{ padding: "6px 14px", minHeight: 44 }} onClick={() => void decideOwnerWithdrawal(w.id, "finalize")}>Finalize</button> <button className="btn-ghost" style={{ padding: "6px 12px", minHeight: 44 }} onClick={() => void decideOwnerWithdrawal(w.id, "reject")}>Reject</button>
+                  </td>
+                </tr>
+              ))}</tbody></table>
+              {ownerWithdrawals.length === 0 && <p style={{ padding: 16, color: "var(--text-2, var(--color-muted))" }}>No withdrawals awaiting the owner.</p>}
             </div>
           </section>
         </div>

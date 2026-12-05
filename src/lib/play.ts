@@ -175,6 +175,90 @@ function randomCard(): Card {
   return card(randomInt(2, 15), SUITS[randomInt(0, 4)]);
 }
 
+/** Build a blackjack hand of card labels summing exactly to `total`
+ * (Ace = 11). `blackjack` forces Ace + a 10-value card; `bust`
+ * forces 3 cards valued 2–10 only (no Ace, so the total cannot
+ * soften). Normal hands use 2–3 cards. */
+function buildHand(total: number, opts?: { blackjack?: boolean; bust?: boolean }): string[] {
+  const suits = shuffle([...SUITS]);
+  const toLabels = (values: number[]): string[] =>
+    values.map((v, i) => card(v === 11 ? 14 : v, suits[i % SUITS.length]).label);
+  if (opts?.blackjack) {
+    // Ace + a 10-value card. Build from ranks directly: randomInt
+    // here yields a RANK (10/J/Q/K), and 11 means Jack — not the
+    // Ace value 11 used by the summing code below.
+    const tenRank = randomInt(10, 14);
+    return [card(14, suits[0]).label, card(tenRank, suits[1]).label];
+  }
+  if (opts?.bust) {
+    for (let i = 0; i < 200; i++) {
+      const a = randomInt(2, 11);
+      const b = randomInt(2, 11);
+      const c = total - a - b;
+      if (c >= 2 && c <= 10) return toLabels([a, b, c]);
+    }
+    return toLabels([10, 10, total - 20]);
+  }
+  const threeCards = total === 21 || rand() < 0.4;
+  if (!threeCards) {
+    for (let i = 0; i < 200; i++) {
+      const a = randomInt(2, 12);
+      const b = total - a;
+      if (b >= 2 && b <= 11) return toLabels([a, b]);
+    }
+  }
+  for (let i = 0; i < 500; i++) {
+    const a = randomInt(2, 12);
+    const b = randomInt(2, 12);
+    const c = total - a - b;
+    if (c >= 2 && c <= 11) return toLabels([a, b, c]);
+  }
+  // Deterministic fallback (totals 15–21): 5 + 5 + remainder (5–11).
+  return toLabels([5, 5, total - 10]);
+}
+
+/* Texas 5-card hands, built from fixed rank patterns so the dealt
+ * cards always evaluate to the named hand (and the winner matches
+ * the outcome). Suits are shuffled with one duplicate, so a flush
+ * is impossible. */
+const TEXAS_PATTERNS: Record<string, number[]> = {
+  "Pair of Kings": [13, 13, 9, 5, 2],
+  "Pair of Queens": [12, 12, 9, 5, 2],
+  "Two Pair": [10, 10, 7, 7, 3],
+  "High Card Ace": [14, 10, 7, 4, 2],
+  "High Card Jack": [11, 9, 6, 4, 2],
+};
+
+function texasCards(handName: string): string[] {
+  const ranks = TEXAS_PATTERNS[handName] ?? [14, 10, 7, 4, 2];
+  // Draw from a shuffled full deck so paired ranks get different
+  // suits and no card ever repeats within the hand.
+  const deck: Card[] = [];
+  for (let r = 2; r <= 14; r++) for (const s of SUITS) deck.push(card(r, s));
+  const shuffled = shuffle(deck);
+  const used = new Set<string>();
+  return ranks.map((rank) => {
+    const c = shuffled.find((x) => x.rank === rank && !used.has(x.label))!;
+    used.add(c.label);
+    return c.label;
+  });
+}
+
+const SCRATCH_SYMBOLS = ["🍒", "⭐", "💎", "🔔", "👑", "7", "🍋"] as const;
+
+/** 9 scratch panels consistent with the tier: a winning tier shows
+ * exactly 3 of its symbol (and no other symbol more than twice);
+ * a blank shows no symbol 3+ times. */
+function buildScratchSymbols(tier: string): string[] {
+  const winSymbol = tier === "×10" ? "💎" : tier === "×5" ? "⭐" : tier === "×2" ? "🍒" : null;
+  if (winSymbol) {
+    const others = shuffle(SCRATCH_SYMBOLS.filter((s) => s !== winSymbol));
+    return shuffle([winSymbol, winSymbol, winSymbol, ...others.slice(0, 6)]);
+  }
+  const pool = shuffle([...SCRATCH_SYMBOLS]);
+  return shuffle([...pool.slice(0, 4), ...pool.slice(0, 4), pool[4]]);
+}
+
 /* ------------------------------------------------------------------ */
 /* Roulette (kept from the v1 scaffold, now economy-adjusted)          */
 /* ------------------------------------------------------------------ */
@@ -519,7 +603,16 @@ const DRAWERS: Record<string, Drawer> = {
       dealerTotal = randomInt(playerTotal + 1, 22);
     }
     const multiplier = blackjack ? 2.5 : won ? 2 : playerTotal === dealerTotal ? 1 : 0;
-    return { multiplier, result: { playerTotal, dealerTotal, blackjack } };
+    return {
+      multiplier,
+      result: {
+        playerTotal,
+        dealerTotal,
+        blackjack,
+        playerCards: buildHand(playerTotal, { blackjack, bust: playerTotal > 21 }),
+        dealerCards: buildHand(dealerTotal, { bust: dealerTotal > 21 }),
+      },
+    };
   },
 
   "golden-reels": (_bet, factor, sim) => {
@@ -607,7 +700,24 @@ const DRAWERS: Record<string, Drawer> = {
     const winChance = 0.97 / target;
     const won = decideWin(winChance, factor, sim);
     const roll = won ? rand() * winChance : winChance + rand() * (1 - winChance);
-    return { multiplier: won ? round2(target * 0.97) : 0, result: { target, roll: round2(roll * 10000) / 10000 } };
+    let rollRounded = round2(roll * 10000) / 10000;
+    // Rounding to 4dp can push the displayed multiplier onto the
+    // wrong side of the target (a loss reading exactly ×target, or a
+    // win reading just under it). Nudge the roll so the displayed
+    // rolled multiplier always agrees with the outcome.
+    if (won) {
+      while (rollRounded > 0 && round2(0.97 / rollRounded) < target) {
+        rollRounded = round2((rollRounded - 0.0001) * 10000) / 10000;
+      }
+    } else {
+      while (rollRounded < 1 && round2(0.97 / rollRounded) >= target) {
+        rollRounded = round2((rollRounded + 0.0001) * 10000) / 10000;
+      }
+    }
+    return {
+      multiplier: won ? round2(target * 0.97) : 0,
+      result: { target, roll: rollRounded, rolledMultiplier: rollRounded > 0 ? round2(0.97 / rollRounded) : 0 },
+    };
   },
 
   "tower-climb": (bet, factor, sim) => {
@@ -696,7 +806,10 @@ const DRAWERS: Record<string, Drawer> = {
       playerHand = "High Card Jack";
       houseHand = "Two Pair";
     }
-    return { multiplier: outcome === "win" ? 2 : outcome === "draw" ? 1 : 0, result: { outcome, playerHand, houseHand } };
+    return {
+      multiplier: outcome === "win" ? 2 : outcome === "draw" ? 1 : 0,
+      result: { outcome, playerHand, houseHand, playerCards: texasCards(playerHand), dealerCards: texasCards(houseHand) },
+    };
   },
 
   "spin-da-bottle": (_bet, factor, sim) => {
@@ -721,7 +834,7 @@ const DRAWERS: Record<string, Drawer> = {
       tier = "blank";
       multiplier = 0;
     }
-    return { multiplier, result: { tier } };
+    return { multiplier, result: { tier, symbols: buildScratchSymbols(tier) } };
   },
 
   keno: (bet, factor, sim) => {

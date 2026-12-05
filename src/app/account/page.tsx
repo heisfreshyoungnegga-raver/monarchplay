@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -44,12 +44,27 @@ export default function AccountPage() {
     router.refresh();
   }
 
-  useEffect(() => {
+  /* Balances + activity — the deposit-sensitive data. Named (not
+   * inline in the mount effect) so the "monarchplay:deposited"
+   * listener below can refetch exactly the same data. */
+  const refreshAccountData = useCallback(() => {
     fetch("/api/auth/me").then((r) => r.json()).then((d) => setMe(d.user ?? null));
     fetch("/api/wallet/history?limit=20").then((r) => r.json()).then((d) => setHistory(d.items ?? []));
+  }, []);
+
+  useEffect(() => {
+    refreshAccountData();
     fetch("/api/admin/tickets").then((r) => r.json()).then((d) => setTickets(d.tickets ?? [])).catch(() => {});
     fetch("/api/rewards").then((r) => r.json()).then((d) => setRewards(d)).catch(() => {});
-  }, []);
+  }, [refreshAccountData]);
+
+  /* A deposit made through the header modal credits server-side but
+   * this page never refetches — listen for its broadcast and reload
+   * the balances strip + activity list. */
+  useEffect(() => {
+    window.addEventListener("monarchplay:deposited", refreshAccountData);
+    return () => window.removeEventListener("monarchplay:deposited", refreshAccountData);
+  }, [refreshAccountData]);
 
   async function claim(kind: "sim" | "coins") {
     const res = await fetch("/api/rewards/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind }) });

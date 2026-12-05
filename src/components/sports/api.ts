@@ -12,7 +12,13 @@
  *   GET /api/sports/matches/live      -> { matches: SportsMatch[] }
  *   GET /api/sports/matches/results   -> { matches: SportsMatch[] }
  *   GET /api/sports/matches/:id       -> { match: SportsMatch }
- *   GET /api/sports/bets              -> { bets: SportsBet[] }
+ *   GET /api/sports/my-bets            -> { bets: SportsBet[] } (legs carry
+ *     live scoreHome/scoreAway + matchStatus from the SportMatch row)
+ *   GET /api/sports/my-matches         -> { matches: MyMatch[] } (one row
+ *     per distinct match, with the user's legs on it + live/final score)
+ *   GET /api/sports/bets              -> { bets: SportsBet[] } (place/load
+ *     booking code; legs carry no live score — prefer /api/sports/my-bets
+ *     for the history view)
  *   GET /api/sports/bets?code=XXXX    -> { bet: SportsBet } (booking-code load)
  *   POST /api/sports/bets             -> { bet: SportsBet } (body below)
  *   POST /api/sports/bets/:id/cashout -> { bet: SportsBet }
@@ -45,6 +51,11 @@ export interface BetSelection {
   kickoff: string;
   pick: Pick;
   odd: number;
+  // Live/final data from /api/sports/my-bets (publicBet legs). Absent
+  // when the source carries none — never invented.
+  scoreHome?: number | null;
+  scoreAway?: number | null;
+  matchStatus?: string | null;
 }
 
 export type BetType = "single" | "multiple" | "system";
@@ -113,7 +124,7 @@ function extractList(j: unknown): unknown[] {
   if (Array.isArray(j)) return j;
   if (j && typeof j === "object") {
     const r = j as Record<string, unknown>;
-    for (const k of ["matches", "data", "upcoming", "live", "results", "fixtures"]) {
+    for (const k of ["matches", "bets", "data", "upcoming", "live", "results", "fixtures"]) {
       if (Array.isArray(r[k])) return r[k] as unknown[];
     }
   }
@@ -152,7 +163,7 @@ export function normBet(b: unknown): SportsBet | null {
   const r = b as Record<string, unknown>;
   const sels = Array.isArray(r.selections) ? r.selections : [];
   const selections: BetSelection[] = sels
-    .map((s) => {
+    .map((s): BetSelection | null => {
       if (!s || typeof s !== "object") return null;
       const x = s as Record<string, unknown>;
       const odd = num(x.odd ?? x.price);
@@ -163,9 +174,12 @@ export function normBet(b: unknown): SportsBet | null {
         league: String(x.league ?? ""),
         home: String(x.home ?? x.homeTeam ?? ""),
         away: String(x.away ?? x.awayTeam ?? ""),
-        kickoff: String(x.kickoff ?? ""),
+        kickoff: String(x.kickoff ?? x.kickoffAt ?? ""),
         pick: pick as Pick,
         odd,
+        scoreHome: typeof x.scoreHome === "number" ? x.scoreHome : null,
+        scoreAway: typeof x.scoreAway === "number" ? x.scoreAway : null,
+        matchStatus: typeof x.matchStatus === "string" ? x.matchStatus : null,
       };
     })
     .filter((s): s is BetSelection => s !== null);
@@ -187,11 +201,81 @@ export function normBet(b: unknown): SportsBet | null {
 }
 
 export async function fetchMyBets(): Promise<SportsBet[]> {
-  const j = await getJson("/api/sports/bets");
+  // /api/sports/my-bets (publicBet legs) carries the live/final score +
+  // match status per leg; /api/sports/bets (toUiBet) carries neither.
+  const j = await getJson("/api/sports/my-bets");
   if (j === null) return [];
   return extractList(j)
     .map(normBet)
     .filter((b): b is SportsBet => b !== null);
+}
+
+/** One distinct match the user has bet on — GET /api/sports/my-matches.
+ * matchStatus is the SportMatch status (UPCOMING | LIVE | COMPLETED |
+ * CANCELLED); scores are null until the match has a score. */
+export interface MyMatchLeg {
+  betId: string;
+  betType: string;
+  betStatus: string;
+  selection: string;
+  odd: number;
+  status: string;
+}
+
+export interface MyMatch {
+  matchId: string;
+  league: string;
+  home: string;
+  away: string;
+  kickoff: string;
+  matchStatus: string;
+  scoreHome: number | null;
+  scoreAway: number | null;
+  legs: MyMatchLeg[];
+}
+
+export function normMyMatch(m: unknown): MyMatch | null {
+  if (!m || typeof m !== "object") return null;
+  const r = m as Record<string, unknown>;
+  const matchId = String(r.matchId ?? r.id ?? "");
+  const home = String(r.home ?? r.homeTeam ?? "");
+  const away = String(r.away ?? r.awayTeam ?? "");
+  if (!matchId || !home || !away) return null;
+  const legs: MyMatchLeg[] = (Array.isArray(r.legs) ? r.legs : [])
+    .map((l) => {
+      if (!l || typeof l !== "object") return null;
+      const x = l as Record<string, unknown>;
+      const odd = num(x.odd);
+      if (!odd) return null;
+      return {
+        betId: String(x.betId ?? ""),
+        betType: String(x.betType ?? ""),
+        betStatus: String(x.betStatus ?? ""),
+        selection: String(x.selection ?? ""),
+        odd,
+        status: String(x.status ?? ""),
+      };
+    })
+    .filter((l): l is MyMatchLeg => l !== null);
+  return {
+    matchId,
+    league: String(r.league ?? ""),
+    home,
+    away,
+    kickoff: String(r.kickoff ?? r.kickoffAt ?? ""),
+    matchStatus: typeof r.matchStatus === "string" ? r.matchStatus : "UPCOMING",
+    scoreHome: typeof r.scoreHome === "number" ? r.scoreHome : null,
+    scoreAway: typeof r.scoreAway === "number" ? r.scoreAway : null,
+    legs,
+  };
+}
+
+export async function fetchMyMatches(): Promise<MyMatch[]> {
+  const j = await getJson("/api/sports/my-matches");
+  if (j === null) return [];
+  return extractList(j)
+    .map(normMyMatch)
+    .filter((m): m is MyMatch => m !== null);
 }
 
 export async function loadBookingCode(code: string): Promise<{ bet: SportsBet | null; error: string | null }> {

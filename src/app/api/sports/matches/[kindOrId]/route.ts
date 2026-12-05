@@ -57,7 +57,7 @@ function toUi(item: FeedItem): UiMatch | null {
     away: m.awayTeam,
     homeScore: m.scoreHome ?? null,
     awayScore: m.scoreAway ?? null,
-    minute: null,
+    minute: m.clock ?? null,
     odds: { home, draw, away },
     featured: m.featured,
   };
@@ -110,7 +110,7 @@ async function list(kind: string): Promise<UiMatch[]> {
   }
   if (kind === "live") {
     const items = await cached("sports-live", 30000, async () => {
-      const raw = await fetchMatches({ dates: dayRange(0, 0), states: new Set(["in"]), market: "match_result" });
+      const raw = await fetchMatches({ dates: dayRange(-1, 0), states: new Set(["in"]), market: "match_result" });
       raw.sort((a, b) => new Date(a.match.kickoffAt).getTime() - new Date(b.match.kickoffAt).getTime());
       return raw;
     });
@@ -118,7 +118,7 @@ async function list(kind: string): Promise<UiMatch[]> {
   }
   if (kind === "results") {
     const items = await cached("sports-results", 600000, async () => {
-      const raw = await fetchMatches({ dates: dayRange(-7, -1), states: new Set(["post"]), market: "1x2" });
+      const raw = await fetchMatches({ dates: dayRange(-7, 0), states: new Set(["post"]), market: "1x2" });
       raw.sort((a, b) => new Date(b.match.kickoffAt).getTime() - new Date(a.match.kickoffAt).getTime());
       return raw;
     });

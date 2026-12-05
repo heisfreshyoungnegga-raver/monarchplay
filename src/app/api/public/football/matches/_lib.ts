@@ -58,6 +58,11 @@ export interface FeedMatch {
   createdAt: string;
   scoreHome?: number;
   scoreAway?: number;
+  // Live clock straight from ESPN (status.displayClock, e.g. "78'",
+  // "HT", "45'+2'") + status detail ("Second Half"). Verbatim when
+  // ESPN carries them, null when it does not — never invented.
+  clock?: string | null;
+  detail?: string | null;
 }
 
 export interface FeedItem {
@@ -127,7 +132,7 @@ interface EspnCompetition {
     score?: string;
     team: { displayName: string; logo?: string };
   }[];
-  status?: { type?: { state?: string } };
+  status?: { clock?: number; displayClock?: string; detail?: string; type?: { state?: string; detail?: string } };
 }
 
 interface EspnEvent {
@@ -192,6 +197,16 @@ export function mapEvent(
   if (/tbd/i.test(homeName) || /tbd/i.test(awayName)) return null;
   const state = (comp.status && comp.status.type && comp.status.type.state) || "pre";
   const status = state === "in" ? "LIVE" : state === "post" ? "COMPLETED" : "UPCOMING";
+  // ESPN live clock, verbatim (displayClock e.g. "78'", "HT", "45'+2'";
+  // detail e.g. "Second Half"). Null when ESPN carries none — never invented.
+  const st = comp.status;
+  const clock = typeof st?.displayClock === "string" && st.displayClock ? st.displayClock : null;
+  const detail =
+    typeof st?.detail === "string" && st.detail
+      ? st.detail
+      : typeof st?.type?.detail === "string" && st.type.detail
+        ? st.type.detail
+        : null;
   const dk = dkOdds(comp);
   const fb = fallbackOdds(String(ev.id));
   const o = {
@@ -215,6 +230,8 @@ export function mapEvent(
     sport: "football",
     sportEnum: "FOOTBALL",
     createdAt: new Date().toISOString(),
+    clock,
+    detail,
   };
   if (state !== "pre") {
     match.scoreHome = parseInt(home.score ?? "", 10) || 0;

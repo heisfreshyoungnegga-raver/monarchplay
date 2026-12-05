@@ -27,7 +27,7 @@ export const CASH_GAMES: GameDef[] = [
   { slug: "jet-fly", name: "Jet Fly", currency: "cash", maxMultiplier: 50, note: "Crash engine, display cap ×50" },
   { slug: "car-crash", name: "Car Crash", currency: "cash", maxMultiplier: 50, note: "Crash engine, display cap ×50" },
   { slug: "rocket-shooter", name: "Rocket Shooter", currency: "cash", maxMultiplier: 50, note: "Skill shooter (NOT a crash game — no roundId); goals ×2/×3/×4" },
-  { slug: "penalty-shoot-out", name: "Penalty Shoot Out", currency: "cash", maxMultiplier: 31.36, note: "5-shot ladder top rung ×31.36" },
+  { slug: "penalty-shoot-out", name: "Penalty Shoot Out", currency: "cash", maxMultiplier: 12.5, note: "5-shot ladder top rung ×12.5" },
   { slug: "mines", name: "Mines", currency: "cash", maxMultiplier: 5000, note: "Top prize ×5,000" },
   { slug: "plinko", name: "Plinko Drop", currency: "cash", maxMultiplier: 29, note: "8 rows / 9 bins, edge ×29" },
   { slug: "coin-flip", name: "Coin Flip", currency: "cash", maxMultiplier: 2, note: "Pays ×2" },
@@ -68,7 +68,7 @@ export const COIN_GAMES: GameDef[] = [
   { slug: "keno", name: "Keno", currency: "coins", maxMultiplier: 6.5, note: "Pick 3 of 1–10, draw 5; 2 matches ×1, 3 matches ×6.5 (v48 export)" },
   // Trivia / Snake / 2048 use flat coin payouts, not multipliers.
   // Their ceilings here are max flat payout / 5-coin entry.
-  { slug: "trivia", name: "Trivia", currency: "coins", maxMultiplier: 5, note: "Entry 5; 7→10, 9→15, 10→25 coins (max ×5)" },
+  { slug: "trivia", name: "Trivia", currency: "coins", maxMultiplier: 5, note: "Entry 5; 7→10, 8→12, 9→15, 10→25 coins (max ×5)" },
   { slug: "snake", name: "Snake", currency: "coins", maxMultiplier: 8, note: "Entry 5; 100+→10, 200+→20, 300+→40 coins" },
   { slug: "2048", name: "2048", currency: "coins", maxMultiplier: 10, note: "Entry 5; 256→10, 512→20, 1024→50 coins" },
   // Round 18 — 6 new coin games. Same convention: payouts are

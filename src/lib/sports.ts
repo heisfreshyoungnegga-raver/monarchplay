@@ -4,7 +4,7 @@ import { prisma } from "./prisma";
 import { dec, round2, toDecimal } from "./money";
 import { checkPlayLimits } from "./limits";
 import { clampWinnings } from "./win-logic";
-import { resolveEspnDetail, type FeedItem } from "@/app/api/public/football/matches/_lib";
+import { fetchMatches, resolveEspnDetail, type FeedItem } from "@/app/api/public/football/matches/_lib";
 
 /**
  * Sportsbook — bets on MonarchPlay's own ESPN feed (Dec 2026).
@@ -94,18 +94,58 @@ async function minStakeFor(fiat: string): Promise<number> {
   }
 }
 
+/** A match that kicked off more than this long ago cannot still be
+ * UPCOMING/LIVE — a pre/in index entry for it is stale (see
+ * syncMatchFromFeed). 2h covers a full match + stoppage time. */
+const MATCH_DURATION_MS = 2 * 60 * 60 * 1000;
+
 /**
  * Sync one feed match into the SportMatch snapshot table (creates it
  * from the live ESPN feed, or refreshes score/status). Owner-managed
  * fields (featured/hidden/killed/override odds) are NEVER overwritten
  * by a sync. Returns the row, or null when the feed does not know it.
+ *
+ * STALE-INDEX GUARD (S2): resolveEspnDetail serves whatever the last
+ * list fetch cached in espnIndex, which can be a pre-match or
+ * in-progress entry for a match that has since finished. Such an entry
+ * must NEVER upsert UPCOMING/LIVE (or a stale score) over a finished
+ * match, and must never be used to settle:
+ *   1. A finished snapshot stays finished — if the stored row is
+ *      already COMPLETED/CANCELLED and the entry is not COMPLETED,
+ *      the stored row is returned untouched.
+ *   2. A pre/in entry for a match whose kickoff was 2h+ ago is stale:
+ *      the kickoff day is re-fetched fresh (fetchMatches re-indexes
+ *      the day, so the next stale leg for the same day resolves fresh
+ *      without another fetch) and the fresh entry is used. If the
+ *      fresh entry is still not COMPLETED, the stored row (or null)
+ *      is returned WITHOUT upserting — the settler then sees the
+ *      stored status and leaves the bet open (counted in stillOpen),
+ *      instead of settling on stale data.
+ * A COMPLETED entry is final and always upserts normally.
  */
 export async function syncMatchFromFeed(matchId: string) {
   const espnId = matchId.replace(/^espn-/, "");
   if (!/^\d+$/.test(espnId)) return null;
   const found: FeedItem | null = await resolveEspnDetail(espnId);
   if (!found) return null;
-  const m = found.match;
+  const stored = await prisma.sportMatch.findUnique({ where: { id: found.match.id } });
+  // Rule 1: never regress a finished snapshot with a non-final entry.
+  if (stored && (stored.status === "COMPLETED" || stored.status === "CANCELLED") && found.match.status !== "COMPLETED") {
+    return stored;
+  }
+  let entry = found;
+  // Rule 2: a pre/in entry past kickoff+2h is stale — re-fetch fresh.
+  if (entry.match.status !== "COMPLETED" && Date.now() > new Date(entry.match.kickoffAt).getTime() + MATCH_DURATION_MS) {
+    const day = new Date(entry.match.kickoffAt).toISOString().slice(0, 10).replace(/-/g, "");
+    await fetchMatches({ dates: [day], states: new Set(["pre", "in", "post"]), market: "1x2" }).catch(() => null);
+    entry = (await resolveEspnDetail(espnId)) ?? entry;
+    if (entry.match.status !== "COMPLETED") {
+      // Still not finished per a fresh fetch (postponed, abandoned, or
+      // ESPN has not flipped it yet) — do not upsert the stale entry.
+      return stored;
+    }
+  }
+  const m = entry.match;
   const row = await prisma.sportMatch.upsert({
     where: { id: m.id },
     create: {
@@ -117,10 +157,10 @@ export async function syncMatchFromFeed(matchId: string) {
       status: m.status,
       scoreHome: m.scoreHome ?? null,
       scoreAway: m.scoreAway ?? null,
-      homeOdd: toDecimal(Number(found.odds.find((o) => o.selection === m.homeTeam)?.odd ?? 0)),
-      drawOdd: toDecimal(Number(found.odds.find((o) => o.selection === "Draw")?.odd ?? 0)),
-      awayOdd: toDecimal(Number(found.odds.find((o) => o.selection === m.awayTeam)?.odd ?? 0)),
-      bookmaker: found.odds[0]?.bookmaker ?? "ESPN",
+      homeOdd: toDecimal(Number(entry.odds.find((o) => o.selection === m.homeTeam)?.odd ?? 0)),
+      drawOdd: toDecimal(Number(entry.odds.find((o) => o.selection === "Draw")?.odd ?? 0)),
+      awayOdd: toDecimal(Number(entry.odds.find((o) => o.selection === m.awayTeam)?.odd ?? 0)),
+      bookmaker: entry.odds[0]?.bookmaker ?? "ESPN",
     },
     update: {
       league: m.league,
@@ -130,10 +170,10 @@ export async function syncMatchFromFeed(matchId: string) {
       status: m.status,
       scoreHome: m.scoreHome ?? null,
       scoreAway: m.scoreAway ?? null,
-      homeOdd: toDecimal(Number(found.odds.find((o) => o.selection === m.homeTeam)?.odd ?? 0)),
-      drawOdd: toDecimal(Number(found.odds.find((o) => o.selection === "Draw")?.odd ?? 0)),
-      awayOdd: toDecimal(Number(found.odds.find((o) => o.selection === m.awayTeam)?.odd ?? 0)),
-      bookmaker: found.odds[0]?.bookmaker ?? "ESPN",
+      homeOdd: toDecimal(Number(entry.odds.find((o) => o.selection === m.homeTeam)?.odd ?? 0)),
+      drawOdd: toDecimal(Number(entry.odds.find((o) => o.selection === "Draw")?.odd ?? 0)),
+      awayOdd: toDecimal(Number(entry.odds.find((o) => o.selection === m.awayTeam)?.odd ?? 0)),
+      bookmaker: entry.odds[0]?.bookmaker ?? "ESPN",
     },
   });
   return row;

@@ -77,29 +77,52 @@ export default function StakeBar({
         <span style={{ fontSize: 13, color: "var(--text-2, var(--color-muted))", fontWeight: 700 }}>
           Balance:{" "}
           {signedIn === false ? (
-            <span>Sign in to see balance</span>
+            <span>Sign in to see your balance</span>
           ) : balance === null ? (
-            "…"
+            signedIn === true ? (
+              "…"
+            ) : (
+              <span aria-hidden="true">&nbsp;</span>
+            )
           ) : (
             <span style={{ color: "var(--text, var(--color-ice))" }}>{fmtAmount(balance, currency)}</span>
           )}
         </span>
       </div>
+      {/* Stake input with the currency suffix INSIDE the field's right
+          edge (absolute, so the typed value never runs under it) —
+          the suffix used to sit as a flex sibling, tight against the
+          field edge. pointerEvents none so it never blocks the input. */}
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-        <input
-          className="field apx-field"
-          style={{ flex: 1, minWidth: 0 }}
-          type="number"
-          inputMode="decimal"
-          min={min}
-          step={currency === "coins" ? 1 : 0.5}
-          value={stake}
-          onChange={(e) => setStake(Number(e.target.value))}
-          aria-label="Stake"
-        />
-        <span style={{ alignSelf: "center", fontWeight: 800, color: "var(--text-2, var(--color-muted))", whiteSpace: "nowrap", letterSpacing: "0.01em" }}>
-          {currency === "coins" ? "coins" : "GH₵"}
-        </span>
+        <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
+          <input
+            className="field apx-field"
+            style={{ width: "100%", paddingRight: currency === "coins" ? 68 : 58 }}
+            type="number"
+            inputMode="decimal"
+            min={min}
+            step={currency === "coins" ? 1 : 0.5}
+            value={stake}
+            onChange={(e) => setStake(Number(e.target.value))}
+            aria-label="Stake"
+          />
+          <span
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              right: 14,
+              top: "50%",
+              transform: "translateY(-50%)",
+              fontWeight: 800,
+              color: "var(--text-2, var(--color-muted))",
+              whiteSpace: "nowrap",
+              letterSpacing: "0.01em",
+              pointerEvents: "none",
+            }}
+          >
+            {currency === "coins" ? "coins" : "GH₵"}
+          </span>
+        </div>
       </div>
       {/* Three equal odds-style quick-stake buttons (never below the room minimum) */}
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>

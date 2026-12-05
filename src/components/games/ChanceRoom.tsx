@@ -822,31 +822,34 @@ function RouletteStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
           })}
         </div>
       )}
-      {/* Wheel — a numbered ring (0–36, European colours) around the
-          centre pocket, so it reads as a roulette wheel before play
-          instead of a plain circle with a dot. The ring spins with the
-          centre while a round is in flight. */}
-      <div style={{ display: "grid", placeItems: "center", marginTop: 20, minHeight: 150 }}>
+      {/* Wheel — a numbered ring (0–36, European colours) around a
+          small centre pocket, so it reads as a roulette wheel before
+          play instead of a plain circle with a dot. The wheel is
+          220px across with ~11px ring numbers so it is legible at a
+          glance; the centre disc is small so the numbered ring
+          dominates. The ring spins with the centre while a round is
+          in flight. */}
+      <div style={{ display: "grid", placeItems: "center", marginTop: 20, minHeight: 230 }}>
         <div
           style={{
             position: "relative",
-            width: 150,
-            height: 150,
+            width: 220,
+            height: 220,
             animation: spinning ? "mp-spin 1.1s linear" : undefined,
           }}
         >
           <svg
-            width="150"
-            height="150"
-            viewBox="0 0 150 150"
+            width="220"
+            height="220"
+            viewBox="0 0 220 220"
             aria-hidden="true"
             style={{ position: "absolute", inset: 0, fontFamily: "var(--font-body)" }}
           >
             {ROULETTE_NUMBERS.map((n) => {
               const angle = (n / ROULETTE_NUMBERS.length) * 360 - 90;
               const rad = (angle * Math.PI) / 180;
-              const x = 75 + 67 * Math.cos(rad);
-              const y = 75 + 67 * Math.sin(rad);
+              const x = 110 + 96 * Math.cos(rad);
+              const y = 110 + 96 * Math.sin(rad);
               const fill = n === 0 ? "#3ED97E" : RED_NUMS.has(n) ? "#FF8A80" : "#FFF6D8";
               return (
                 <text
@@ -855,7 +858,7 @@ function RouletteStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
                   y={y}
                   textAnchor="middle"
                   dominantBaseline="central"
-                  fontSize="8.5"
+                  fontSize="11.5"
                   fontWeight="800"
                   fill={fill}
                   transform={`rotate(${angle + 90} ${x} ${y})`}
@@ -871,15 +874,15 @@ function RouletteStage({ bet, setBet, outcome, playing, animKey }: StageProps) {
               left: "50%",
               top: "50%",
               transform: "translate(-50%, -50%)",
-              width: 96,
-              height: 96,
+              width: 64,
+              height: 64,
               borderRadius: "50%",
               border: "3px solid var(--gold, var(--color-gold))",
               background: "var(--bg-card, var(--color-steel))",
               display: "grid",
               placeItems: "center",
               fontFamily: "var(--font-display)",
-              fontSize: 34,
+              fontSize: 28,
               fontWeight: 800,
               color:
                 num !== undefined && RED_NUMS.has(num)

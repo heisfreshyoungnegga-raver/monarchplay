@@ -15,9 +15,10 @@ export const dynamic = "force-dynamic";
  * Homepage — ROYALE GOLD: slim hero, quick actions, featured matches
  * carousel (real feed only — empty state if the feed has nothing),
  * "All the games" grid with working fchip filters, Originals row,
- * category rows, promo-gold card (offer still blank), Top Players
- * podium + live wins feed (real data only), how-it-works, responsible
- * play. Full game list lives on /games; wallet detail on /wallet.
+ * category rows, Top Players podium + live wins feed (real data
+ * only), how-it-works, responsible play. The homepage Promotions
+ * section is hidden while WELCOME_OFFER (below) is null. Full game
+ * list lives on /games; wallet detail on /wallet.
  */
 
 const QUICK: { label: string; href: string; icon: ReactNode }[] = [
@@ -39,6 +40,14 @@ const ORIGINAL_SLUGS = [
   "dice-roll", "limbo", "coin-flip", "spin-da-bottle", "lucky-wheel", "hi-lo",
   "keno", "tower-climb",
 ];
+
+/**
+ * WELCOME OFFER — still blank. Set this to { title, body } when Prince
+ * confirms a real welcome offer and the homepage Promotions section
+ * renders again. While null, nothing offer-related is shown to
+ * visitors anywhere on the homepage. Never invent an offer here.
+ */
+const WELCOME_OFFER: { title: string; body: string } | null = null;
 
 function filterGames(f: Filter) {
   if (f === "all") return TILE_GAMES;
@@ -250,7 +259,11 @@ export default function HomePage() {
       <Row title="Crash games" tag="High multipliers" games={crash} href="/games?filter=crash" />
       <Row title="Arcade" tag="Quick play" games={arcade} href="/games?filter=arcade" />
 
-      {/* Promotions — real offer only; the welcome offer is still blank */}
+      {/* Promotions — hidden until a real offer exists. The welcome
+          offer is still blank (Prince has not confirmed one): keep the
+          section in code behind WELCOME_OFFER (module level, below)
+          and render nothing offer-related to visitors until then. */}
+      {WELCOME_OFFER !== null && (
       <Reveal>
       <section className="rg-block" id="promos">
         <div className="rg-wrap">
@@ -260,14 +273,15 @@ export default function HomePage() {
           </div>
           <article className="promo-gold">
             <div>
-              <div className="big">[OFFER — OWNER TO CONFIRM]</div>
-              <p>Our welcome offer is being confirmed. Live promotions are on the promotions page.</p>
+              <div className="big">{WELCOME_OFFER.title}</div>
+              <p>{WELCOME_OFFER.body}</p>
             </div>
             <Link className="btn" href="/promotions">See promotions</Link>
           </article>
         </div>
       </section>
       </Reveal>
+      )}
 
       {/* Top players + live wins — real data only */}
       <Reveal>

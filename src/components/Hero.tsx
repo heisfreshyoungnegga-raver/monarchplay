@@ -9,7 +9,10 @@ import dynamic from "next/dynamic";
  * Left: eyebrow pill, big Anton headline (clamp 44–84px, ≤2 lines on
  * phone), one-line sub, stat chips from real tile data (MAX PAYOUT
  * ×5,000 = mines top prize; RTP UP TO 99.0% = plinko), TWO CTAs
- * (gold Play Now + glass Browse sports), the still-blank offer pill.
+ * (gold Play Now + glass Browse sports). No offer pill: the welcome
+ * offer is still blank (Prince has not confirmed one), so nothing
+ * offer-related renders to visitors — the slot stays in code (see
+ * WELCOME_OFFER in src/app/page.tsx) until a real offer is set.
  * Right: the 3D gold coin, lazy-loaded, never blocking the headline;
  * static on reduced-motion / phones. Entrance is staggered
  * (mp-hero-enter*); the coin slot is min 260px tall so there is no
@@ -83,22 +86,8 @@ export default function Hero() {
                 Browse sports
               </Link>
             </div>
-            <p
-              className="mp-hero-enter-3"
-              style={{
-                display: "inline-block",
-                marginTop: 16,
-                marginBottom: 0,
-                padding: "8px 14px",
-                borderRadius: 999,
-                border: "1px dashed rgba(242,194,48,.5)",
-                color: "#FFD964",
-                fontWeight: 700,
-                fontSize: 14,
-              }}
-            >
-              [OFFER — OWNER TO CONFIRM]
-            </p>
+            {/* Welcome-offer slot — hidden until Prince confirms a real
+                offer. Never render a placeholder pill to visitors. */}
           </div>
           <div className="mp-hero-enter-3" aria-hidden="true" style={{ minHeight: 260 }}>
             <HeroSlot3D />
